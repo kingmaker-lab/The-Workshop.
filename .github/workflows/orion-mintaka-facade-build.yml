@@ -1,9 +1,10 @@
 name: Orion Mintaka additive facade build (staging)
 on:
   push:
-    branches: [feat/orion-v041-kv-firstparty-runtime]
+    branches: [feat/orion-mintaka-optin-ui]
     paths:
       - 'Ruby/Ruby-Orion/web/scripts/build-mintaka-facade.mjs'
+      - 'Ruby/Ruby-Orion/web/runtime/mintaka-ui/**'
       - 'Ruby/Ruby-Orion/web/runtime/cloudflare/acceptance.html'
       - 'Ruby/Ruby-Orion/web/runtime/cloudflare/acceptance.js'
       - 'Ruby/Ruby-Orion/web/runtime/cloudflare/runtime-route.mjs'
@@ -44,5 +45,5 @@ jobs:
           git add -f Ruby/Ruby-Orion/web/dist/mintaka/main.mjs Ruby/Ruby-Orion/web/dist/mintaka/legacy.mjs
           if ! git diff --cached --quiet; then
             git commit -m 'build(mintaka): pin audited first-party facade for production staging'
-            git push origin HEAD:feat/orion-v041-kv-firstparty-runtime
+            git push origin HEAD:feat/orion-mintaka-optin-ui
           fi

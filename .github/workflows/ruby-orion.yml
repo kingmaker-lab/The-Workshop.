@@ -70,6 +70,8 @@ jobs:
           node --check assets/execution-worker.js
       - name: Mintaka protocol and recovery tests
         run: node --test test/runtime-coordinator.test.mjs
+      - name: Mintaka ExecutionFacade contract and status semantics
+        run: node --test test/mintaka-execution-facade.test.mjs
       - name: Verify reproducible Mintaka bundle and digest
         run: |
           npm ci --no-audit --no-fund
@@ -89,3 +91,7 @@ jobs:
           node scripts/build-mintaka-facade.mjs
           node --check dist/mintaka/main.mjs
           node --test test/mintaka-facade.test.mjs
+          node --check scripts/mintaka-ui-browser-e2e.mjs
+      - name: Mintaka opt-in UI Chromium acceptance
+        timeout-minutes: 8
+        run: node scripts/mintaka-ui-browser-e2e.mjs

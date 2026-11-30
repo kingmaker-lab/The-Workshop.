@@ -6,6 +6,64 @@ Ruby Orion Studio is a browser-based Ruby engineering workbench focused on guide
 practice, repeatable tests and **locally controlled execution**. No Ruby program is
 executed on the Cloudflare Worker.
 
+## Ruby Orion Mintaka 0.4.1 | Opt-in Playground + Test Bench
+
+**Opt-in preview:** https://orion-mintaka-ui-preview.wolfpackworkshop.workers.dev/mintaka/
+
+The 0.4.1 UI integration is an **explicit separate route**, not a default
+Studio promotion. The historical / and /assets/* responses and CSP remain
+unchanged. The opt-in page is constructed deterministically from index.html
+with distinct CSP, an opt-in banner, stable `data-testid` selectors and a
+clear link back to the stable Studio v0.4.0. No user-data upload, server-side
+Ruby execution, Service Worker or automatic fallback.
+
+Two first-party ES modules:
+- `runtime/mintaka-ui/execution-facade.js` exposes a shared
+  `OrionExecutionFacade`. It maps coordinator outcomes into
+  `completed | runtime_error | timeout | cancelled | integrity_failure |
+  runtime_unavailable | runtime_fault`, keeps request IDs/durations, and
+  refuses any automatic legacy fallback for a security/integrity failure.
+- `runtime/mintaka-ui/ui-adapter.js` handles BOTH the actual Playground and
+  the Test Bench DOM interactions on /mintaka/. It intercepts Run/Stop in
+  capture phase so the existing v0.4.0 UI scripts remain exactly as before.
+  The same coordinator holds the session quarantine and compiled Wasm cache
+  for the lifetime of the opt-in page. Each case uses a disposable worker.
+
+`AbortSignal` support allows both Stop buttons to terminate an in-flight
+Execution Worker without dropping the trusted WebAssembly.Module or the
+quarantine. Only one Playground or Bench run is active at a time. The Bench
+runs each selected laboratory's cases sequentially with clear per-case
+`requestId`, `status`, `stdout/stderr`, duration and pass/fail report.
+
+**Test count clarification:** the site has 8 labs. Five intermediate labs
+contain 22 cases; the three starter labs have one case each, totaling
+**25 actual case executions**, not 30. A full-site test navigates through
+the 8 labs, rather than inventing a non-existent global 30/30 control or
+publishing private reference solutions.
+
+Local Chromium validation:
+
+```sh
+cd Ruby/Ruby-Orion/web
+npm ci
+ruby scripts/build-worker.rb
+node scripts/build-mintaka-facade.mjs
+node --test test/runtime-coordinator.test.mjs
+node --test test/mintaka-execution-facade.test.mjs
+node --test test/mintaka-facade.test.mjs
+npm run test:ui
+```
+
+Remote preview E2E: `ORION_UI_ORIGIN=https://orion-mintaka-ui-preview.wolfpackworkshop.workers.dev npm run test:ui`.
+
+The opt-in Test Bench uses the same sample/reference programs as the CI, but
+reference solutions are read only from GitHub Actions and are **not served to
+students/users as public runtime assets**.
+
+The full v0.4.1 Studio promotion remains a separate milestone that requires
+cross-browser evaluation, user-experience checks, compatibility testing,
+repeat timeouts, and acceptance against the official Orion domain.
+
 ## Mintaka v0.4.1 | Cloudflare first-party runtime published (runtime only)
 
 **Official origin:** https://orion.wolfpackworkshop.workers.dev/

@@ -1,0 +1,42 @@
+name: Orion Mintaka opt-in UI Cloudflare E2E
+on:
+  push:
+    branches: [feat/orion-mintaka-optin-ui]
+    paths:
+      - 'Ruby/Ruby-Orion/web/runtime/mintaka-ui/**'
+      - 'Ruby/Ruby-Orion/web/scripts/mintaka-ui-browser-e2e.mjs'
+      - 'Ruby/Ruby-Orion/web/scripts/build-mintaka-facade.mjs'
+      - '.github/workflows/orion-mintaka-optin-ui.yml'
+  pull_request:
+    paths:
+      - 'Ruby/Ruby-Orion/web/runtime/mintaka-ui/**'
+      - 'Ruby/Ruby-Orion/web/scripts/mintaka-ui-browser-e2e.mjs'
+      - 'Ruby/Ruby-Orion/web/scripts/build-mintaka-facade.mjs'
+      - '.github/workflows/orion-mintaka-optin-ui.yml'
+permissions:
+  contents: read
+jobs:
+  remote-chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: Ruby/Ruby-Orion/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned dependencies and generate test facade
+        run: |
+          npm ci --no-audit --no-fund
+          ruby scripts/build-worker.rb
+          node scripts/build-mintaka-facade.mjs
+          node --test test/mintaka-facade.test.mjs
+      - name: Drive real Playground and Test Bench at Cloudflare preview
+        env:
+          ORION_UI_ORIGIN: https://orion-mintaka-ui-preview.wolfpackworkshop.workers.dev
+        run: npm run test:ui

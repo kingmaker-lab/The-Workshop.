@@ -257,6 +257,35 @@ test("limit code length and stdin before creating a worker", async () => {
   assert.equal(calls.length, 0);
 });
 
+test("AbortSignal immediately terminates hung Worker while preserving compiled module", async () => {
+  let hang = true;
+  const {coordinator, workers, getCompiles} = setup({
+    executionTimeoutMs: 500,
+    hangNext: () => { if (hang) {hang = false;return true;} return false; }
+  });
+  const controller = new AbortController();
+  const promise = coordinator.execute({source:"loop do; end",signal:controller.signal});
+  await new Promise(resolve => setTimeout(resolve, 25));
+  controller.abort();
+  const cancelled = await promise;
+  assert.equal(cancelled.status,"cancelled");
+  assert.equal(cancelled.faultCode,"USER_CANCELLED");
+  assert.equal(workers.at(-1).terminated,true);
+  const recovered = await coordinator.execute({source:"puts 1"});
+  assert.equal(recovered.status,"ok");
+  assert.equal(getCompiles(),1);
+  assert.equal(coordinator.quarantine.size,0);
+});
+
+test("pre-aborted execution refuses Worker creation before resolve and transport", async () => {
+  const {coordinator, workers, calls} = setup();
+  const controller = new AbortController(); controller.abort();
+  const cancelled = await coordinator.execute({source:"puts 1",signal:controller.signal});
+  assert.equal(cancelled.status,"cancelled");
+  assert.equal(workers.length,0);
+  assert.equal(calls.length,0);
+});
+
 test("malformed manifest is rejected before any worker can execute", async () => {
   const { coordinator, workers } = setup();
   coordinator.fetchImpl = async url => new Response(url === MANIFEST_PATH ?

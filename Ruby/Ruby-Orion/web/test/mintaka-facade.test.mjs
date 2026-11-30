@@ -73,3 +73,33 @@ test("historical runtime manifest stays v0.4, new manifest is separate", async (
   assert.equal(newManifest.status,200);
   assert.equal((await newManifest.json()).channels.previous,null);
 });
+
+test("Mintaka opt-in page preserves legacy root but uses first-party CSP", async () => {
+  const response=await facade.fetch(request("/mintaka/"),{});
+  assert.equal(response.status,200);
+  const html=await response.text();
+  assert.match(response.headers.get("content-security-policy"),/worker-src 'self' blob:/);
+  assert.doesNotMatch(response.headers.get("content-security-policy"),/cdn\.jsdelivr/);
+  assert.match(html,/data-testid="playground-code"/);
+  assert.match(html,/data-testid="playground-stdin"/);
+  assert.match(html,/data-testid="run-bench-cases"/);
+  assert.match(html,/data-testid="bench-summary"/);
+  assert.match(html,/src="\/mintaka\/ui-adapter.js"/);
+  assert.match(html,/Voltar ao Studio estável v0\.4\.0/);
+  assert.doesNotMatch(html,/Não está hospedado neste domínio/);
+  const root=(await (await facade.fetch(request("/"),{})).text());
+  assert.doesNotMatch(root,/\/mintaka\/ui-adapter\.js/);
+});
+
+test("Mintaka UI adapter and shared ExecutionFacade served only as opt-in resources",async()=>{
+  for(const filename of ["ui-adapter.js","execution-facade.js"]){
+    const res=await facade.fetch(request("/mintaka/"+filename),{});
+    assert.equal(res.status,200);
+    assert.match(res.headers.get("content-type"),/javascript/);
+    const js=await res.text();
+    assert.doesNotMatch(js,/cdn\.jsdelivr/);
+    assert(js.length>100);
+  }
+  const missing=await facade.fetch(request("/mintaka/does-not-exist.js"),{});
+  assert.equal(missing.status,404);
+});

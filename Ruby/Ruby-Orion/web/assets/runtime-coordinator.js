@@ -368,22 +368,36 @@ export class OrionRuntimeCoordinator {
     finally { this.resolving = null; }
   }
 
-  async execute({ source, stdin = "", timeoutMs = this.executionTimeoutMs } = {}) {
+  async execute({ source, stdin = "", timeoutMs = this.executionTimeoutMs, signal } = {}) {
     if (typeof source !== "string" || source.length > MAX_CODE ||
         typeof stdin !== "string" || stdin.length > MAX_STDIN ||
         !Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new TypeError("INVALID_EXECUTION_INPUT");
+    if (signal?.aborted) {
+      return { protocol: PROTOCOL_VERSION, requestId: "",
+        status: "cancelled", stdout: "", stderr: "Cancelled before runtime initialization.",
+        durationMs: 0, faultCode: "USER_CANCELLED" };
+    }
     const runtime = await this.resolve();
+    if (signal?.aborted) {
+      return { protocol: PROTOCOL_VERSION, requestId: "",
+        status: "cancelled", stdout: "", stderr: "Cancelled during runtime initialization.",
+        durationMs: 0, faultCode: "USER_CANCELLED" };
+    }
     const op = this.newOperation("execution");
     const worker = this.workerFactory({ purpose: "execution", release: runtime.release,
       loaderUrl: runtime.loaderUrl, loaderBytes: runtime.loaderBytes });
     const effectiveTimeout = Math.min(this.executionTimeoutMs, timeoutMs);
     return new Promise((resolve) => {
       let settled = false, initTimer, watchdog, deadline, started;
+      const onAbort = () => finish(EXEC_STATE.FAILED,
+        {status:"cancelled", faultCode:"USER_CANCELLED",stdout:"",
+          stderr:"Execution stopped by user.",durationMs:0});
       const finish = (state, data) => {
         if (settled) return;
         settled = true;
         clearTimeout(initTimer);
         clearTimeout(watchdog);
+        signal?.removeEventListener("abort", onAbort);
         this.transition(op, state, { status: data.status });
         worker.onmessage = worker.onerror = worker.onmessageerror = null;
         worker.terminate();
@@ -444,6 +458,10 @@ export class OrionRuntimeCoordinator {
       worker.onmessageerror = () => finish(EXEC_STATE.FAILED,
         { status: "runtime_error", faultCode: "PROTOCOL_ERROR" });
       this.transition(op, EXEC_STATE.INITIALIZING);
+      if (signal) {
+        signal.addEventListener("abort", onAbort, {once:true});
+        if (signal.aborted) { onAbort(); return; }
+      }
       initTimer = setTimeout(() => finish(EXEC_STATE.FAILED,
         { status: "runtime_error", faultCode: "INIT_TIMEOUT" }), this.initTimeoutMs);
       try { worker.postMessage({ protocol: PROTOCOL_VERSION, type: "INIT",

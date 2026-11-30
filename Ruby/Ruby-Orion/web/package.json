@@ -6,7 +6,8 @@
     "test:protocol": "node --test test/runtime-coordinator.test.mjs",
     "build:mintaka": "node scripts/build-mintaka-loader.mjs",
     "verify:mintaka": "node scripts/verify-mintaka-loader.mjs",
-    "test:browser": "node scripts/mintaka-browser-e2e.mjs"
+    "test:browser": "node scripts/mintaka-browser-e2e.mjs",
+    "test:ui": "node scripts/mintaka-ui-browser-e2e.mjs"
   },
   "dependencies": {
     "@ruby/wasm-wasi": "2.10.1",
