@@ -86,3 +86,6 @@ jobs:
         run: |
           ruby scripts/build-worker.rb
           node --check dist/worker.mjs
+          node scripts/build-mintaka-facade.mjs
+          node --check dist/mintaka/main.mjs
+          node --test test/mintaka-facade.test.mjs
