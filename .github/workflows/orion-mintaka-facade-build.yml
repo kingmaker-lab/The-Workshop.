@@ -4,6 +4,8 @@ on:
     branches: [feat/orion-v041-kv-firstparty-runtime]
     paths:
       - 'Ruby/Ruby-Orion/web/scripts/build-mintaka-facade.mjs'
+      - 'Ruby/Ruby-Orion/web/runtime/mintaka-ui/**'
+      - 'Ruby/Ruby-Orion/web/scripts/build-mintaka-facade.mjs'
       - 'Ruby/Ruby-Orion/web/runtime/cloudflare/acceptance.html'
       - 'Ruby/Ruby-Orion/web/runtime/cloudflare/acceptance.js'
       - 'Ruby/Ruby-Orion/web/runtime/cloudflare/runtime-route.mjs'
