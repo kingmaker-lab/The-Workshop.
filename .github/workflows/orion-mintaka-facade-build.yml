@@ -33,12 +33,15 @@ jobs:
           node scripts/build-mintaka-facade.mjs
           node --test test/mintaka-facade.test.mjs
           sha256sum dist/mintaka/main.mjs
+          test "$(wc -c <dist/mintaka/legacy.mjs)" -gt 100000
+          node --check dist/mintaka/legacy.mjs
+          sha256sum dist/mintaka/legacy.mjs
       - name: Commit build output on feature branch, not main
         working-directory: .
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f Ruby/Ruby-Orion/web/dist/mintaka/main.mjs
+          git add -f Ruby/Ruby-Orion/web/dist/mintaka/main.mjs Ruby/Ruby-Orion/web/dist/mintaka/legacy.mjs
           if ! git diff --cached --quiet; then
             git commit -m 'build(mintaka): pin audited first-party facade for production staging'
             git push origin HEAD:feat/orion-v041-kv-firstparty-runtime
