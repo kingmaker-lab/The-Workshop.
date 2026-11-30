@@ -230,9 +230,9 @@ export class OrionRuntimeCoordinator {
       typeof msg.type === "string";
   }
 
-  async runSmokeTest(release, module, loaderUrl) {
+  async runSmokeTest(release, module, loaderUrl, loaderBytes) {
     const op = this.newOperation("smoke");
-    const worker = this.workerFactory({ purpose: "smoke", release, loaderUrl });
+    const worker = this.workerFactory({ purpose: "smoke", release, loaderUrl, loaderBytes });
     return new Promise((resolve, reject) => {
       let settled = false;
       let timer;
@@ -317,11 +317,11 @@ export class OrionRuntimeCoordinator {
         this.logDiag("COMPILE_FAILURE_QUARANTINED", { channel: name });
         return { ok: false, reason: "COMPILE" };
       }
-      entry = { module, release, loaderUrl: candidate.loader_js.url };
+      entry = { module, release, loaderUrl: candidate.loader_js.url, loaderBytes };
       this.compiledModules.set(key, entry);
     }
     try {
-      await this.runSmokeTest(entry.release, entry.module, entry.loaderUrl);
+      await this.runSmokeTest(entry.release, entry.module, entry.loaderUrl, entry.loaderBytes);
       return { ok: true, entry, channel: name };
     } catch (error) {
       this.quarantine.add(key);
@@ -360,7 +360,7 @@ export class OrionRuntimeCoordinator {
     const runtime = await this.resolve();
     const op = this.newOperation("execution");
     const worker = this.workerFactory({ purpose: "execution", release: runtime.release,
-      loaderUrl: runtime.loaderUrl });
+      loaderUrl: runtime.loaderUrl, loaderBytes: runtime.loaderBytes });
     const effectiveTimeout = Math.min(this.executionTimeoutMs, timeoutMs);
     return new Promise((resolve) => {
       let settled = false, initTimer, watchdog, deadline, started;
@@ -438,4 +438,20 @@ export class OrionRuntimeCoordinator {
         { status: "runtime_error", faultCode: "INIT_POST_FAILED" }); }
     });
   }
+}
+
+
+/**
+ * Construct a classic Worker using precisely the JS bytes authenticated by
+ * SHA-256, avoiding a second fetch/TOCTOU race.
+ * Needs 'worker-src blob:' CSP for the isolated preview, not for production v0.4.
+ */
+export function verifiedBlobWorkerFactory({ loaderBytes }) {
+  if (!(loaderBytes instanceof ArrayBuffer) || loaderBytes.byteLength === 0) {
+    throw new TypeError("VERIFIED_WORKER_BYTES_REQUIRED");
+  }
+  const blob = new Blob([loaderBytes], { type: "application/javascript" });
+  const url = URL.createObjectURL(blob);
+  try { return new Worker(url, { type: "classic", name: "orion-exec-v1" }); }
+  finally { URL.revokeObjectURL(url); }
 }

@@ -2,10 +2,10 @@
  * Orion Mintaka / orion-exec/1 disposable execution worker.
  * Each worker handles exactly one INIT and (execution mode) one RUN.
  *
- * EXPERIMENTAL: the upstream Ruby JS loader is not yet first-party bundled.
- * Keep this worker disconnected from production until its import graph is pinned.
+ * Compile using scripts/build-mintaka-loader.mjs to produce a single-file,
+ * hashed first-party classic Worker. Do not serve this source directly.
  */
-import { DefaultRubyVM } from "https://cdn.jsdelivr.net/npm/@ruby/wasm-wasi@2.10.1/dist/browser/+esm";
+import { DefaultRubyVM } from "@ruby/wasm-wasi/dist/browser";
 
 const PROTOCOL = "orion-exec/1";
 const MAX_SOURCE = 8000;
