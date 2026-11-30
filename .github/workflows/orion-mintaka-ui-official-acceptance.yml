@@ -1,0 +1,40 @@
+name: Orion Mintaka official opt-in UI acceptance
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Ruby/Ruby-Orion/web/runtime/mintaka-ui/**'
+      - 'Ruby/Ruby-Orion/web/assets/runtime-coordinator.js'
+      - 'Ruby/Ruby-Orion/web/scripts/build-mintaka-facade.mjs'
+      - 'Ruby/Ruby-Orion/web/scripts/mintaka-ui-browser-e2e.mjs'
+      - '.github/workflows/orion-mintaka-ui-official-acceptance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  official-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: Ruby/Ruby-Orion/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned Ruby/Wasm and test dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Reconstruct and validate facade and stable Studio
+        run: |
+          ruby scripts/build-worker.rb
+          node scripts/build-mintaka-facade.mjs
+          node --test test/mintaka-facade.test.mjs
+          node scripts/mintaka-official-smoke.mjs
+      - name: Drive real Playground and Test Bench on official opt-in route
+        env:
+          ORION_UI_ORIGIN: https://orion.wolfpackworkshop.workers.dev
+        run: npm run test:ui
