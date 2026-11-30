@@ -47,3 +47,4 @@ jobs:
         env:
           ORION_ACCEPTANCE_ORIGIN: https://orion-mintaka-firstparty-preview.wolfpackworkshop.workers.dev
         run: npm run test:browser
+# First-party KV shard importer verified the exact Wasm SHA-256 on 2026-11-30.
