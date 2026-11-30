@@ -11,7 +11,7 @@ assert.equal(info.approved, false);
 assert.equal(info.wasm.self_hosted, false);
 const item = info.worker_js;
 assert.match(item.url, /^\/runtime\/orion-execution-0\.4\.1\.[a-f0-9]{20}\.js$/);
-assert.equal(item.sha256.slice(0, 20), item.url.split(".")[2]);
+assert.equal(item.sha256.slice(0, 20), item.url.match(/\.([a-f0-9]{20})\.js$/)[1]);
 const bytes = await readFile(path.join(target, path.basename(item.url)));
 assert.equal(bytes.byteLength, item.size_bytes);
 assert.equal(createHash("sha256").update(bytes).digest("hex"), item.sha256);

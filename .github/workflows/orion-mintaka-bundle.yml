@@ -5,6 +5,7 @@ on:
     paths:
       - 'Ruby/Ruby-Orion/web/assets/execution-worker.js'
       - 'Ruby/Ruby-Orion/web/scripts/build-mintaka-loader.mjs'
+      - 'Ruby/Ruby-Orion/web/scripts/verify-mintaka-loader.mjs'
       - 'Ruby/Ruby-Orion/web/package.json'
       - '.github/workflows/orion-mintaka-bundle.yml'
 permissions:
