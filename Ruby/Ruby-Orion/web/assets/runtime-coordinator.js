@@ -34,7 +34,15 @@ export const TRUSTED_RELEASES = Object.freeze({
     packageName: "@ruby/3.4-wasm-wasi@2.10.1",
     wasmSizeBytes: 30635497,
     wasmSha256: "4b814fc9d13505ea5b4c1f3bd3a7cc7ccca137f551196b9b21f0a7caf9cc5878",
-    loaderSha256: null  // Not a first-party loader yet; fail closed.
+    loaderSha256: null  // No first-party loader for v0.4.0; fail closed.
+  }),
+  "0.4.1": Object.freeze({
+    rubyVersion: "3.4",
+    packageName: "@ruby/3.4-wasm-wasi@2.10.1",
+    wasmSizeBytes: 30635497,
+    wasmSha256: "4b814fc9d13505ea5b4c1f3bd3a7cc7ccca137f551196b9b21f0a7caf9cc5878",
+    loaderSizeBytes: 109910,
+    loaderSha256: "342f9f2773f6b8b955a547e6184811a19fb225b59b679cff35c93aea4a1a7932"
   })
 });
 
@@ -76,6 +84,13 @@ function verifyManifest(m) {
       validateChannel(m.channels.previous));
 }
 
+function matchesRubyVersion(actual, expected) {
+  return typeof actual === "string" && typeof expected === "string" &&
+    (actual === expected ||
+     (actual.startsWith(expected + ".") &&
+      /^[0-9]+(?:\.[0-9]+)*$/.test(actual.slice(expected.length + 1))));
+}
+
 function errorCode(error) {
   if (!error) return "UNKNOWN";
   if (error.name === "AbortError" || error.name === "TimeoutError") return "NETWORK_TIMEOUT";
@@ -85,7 +100,7 @@ function errorCode(error) {
 
 export class OrionRuntimeCoordinator {
   constructor({
-    workerFactory,
+    workerFactory = verifiedBlobWorkerFactory,
     manifestUrl = "/runtime/releases.v1.json",
     trustedReleases = TRUSTED_RELEASES,
     maxDownloadBytes = MAX_DOWNLOAD_BYTES,
@@ -230,9 +245,9 @@ export class OrionRuntimeCoordinator {
       typeof msg.type === "string";
   }
 
-  async runSmokeTest(release, module, loaderUrl) {
+  async runSmokeTest(release, module, loaderUrl, loaderBytes) {
     const op = this.newOperation("smoke");
-    const worker = this.workerFactory({ purpose: "smoke", release, loaderUrl });
+    const worker = this.workerFactory({ purpose: "smoke", release, loaderUrl, loaderBytes });
     return new Promise((resolve, reject) => {
       let settled = false;
       let timer;
@@ -251,7 +266,7 @@ export class OrionRuntimeCoordinator {
       worker.onmessage = ({ data }) => {
         if (settled || !this.isMessage(data, op)) return;
         if (data.type === "SMOKE_OK") {
-          if (data.rubyVersion !== release.rubyVersion) finish(false, "SMOKE_VERSION_MISMATCH");
+          if (!matchesRubyVersion(data.rubyVersion, release.rubyVersion)) finish(false, "SMOKE_VERSION_MISMATCH");
           else finish(true);
         } else if (data.type === "FAULT") finish(false, "SMOKE_FAULT:" + String(data.code || "UNKNOWN").slice(0, 60));
       };
@@ -317,11 +332,11 @@ export class OrionRuntimeCoordinator {
         this.logDiag("COMPILE_FAILURE_QUARANTINED", { channel: name });
         return { ok: false, reason: "COMPILE" };
       }
-      entry = { module, release, loaderUrl: candidate.loader_js.url };
+      entry = { module, release, loaderUrl: candidate.loader_js.url, loaderBytes };
       this.compiledModules.set(key, entry);
     }
     try {
-      await this.runSmokeTest(entry.release, entry.module, entry.loaderUrl);
+      await this.runSmokeTest(entry.release, entry.module, entry.loaderUrl, entry.loaderBytes);
       return { ok: true, entry, channel: name };
     } catch (error) {
       this.quarantine.add(key);
@@ -360,7 +375,7 @@ export class OrionRuntimeCoordinator {
     const runtime = await this.resolve();
     const op = this.newOperation("execution");
     const worker = this.workerFactory({ purpose: "execution", release: runtime.release,
-      loaderUrl: runtime.loaderUrl });
+      loaderUrl: runtime.loaderUrl, loaderBytes: runtime.loaderBytes });
     const effectiveTimeout = Math.min(this.executionTimeoutMs, timeoutMs);
     return new Promise((resolve) => {
       let settled = false, initTimer, watchdog, deadline, started;
@@ -379,7 +394,7 @@ export class OrionRuntimeCoordinator {
       worker.onmessage = ({ data }) => {
         if (settled || !this.isMessage(data, op)) return;
         if (op.state === EXEC_STATE.INITIALIZING && data.type === "READY") {
-          if (data.state !== "initialized" || data.rubyVersion !== runtime.release.rubyVersion) {
+          if (data.state !== "initialized" || !matchesRubyVersion(data.rubyVersion, runtime.release.rubyVersion)) {
             finish(EXEC_STATE.FAILED, { status: "runtime_error", faultCode: "INVALID_READY" });
             return;
           }
@@ -438,4 +453,20 @@ export class OrionRuntimeCoordinator {
         { status: "runtime_error", faultCode: "INIT_POST_FAILED" }); }
     });
   }
+}
+
+
+/**
+ * Construct a classic Worker using precisely the JS bytes authenticated by
+ * SHA-256, avoiding a second fetch/TOCTOU race.
+ * Needs 'worker-src blob:' CSP for the isolated preview, not for production v0.4.
+ */
+export function verifiedBlobWorkerFactory({ loaderBytes }) {
+  if (!(loaderBytes instanceof ArrayBuffer) || loaderBytes.byteLength === 0) {
+    throw new TypeError("VERIFIED_WORKER_BYTES_REQUIRED");
+  }
+  const blob = new Blob([loaderBytes], { type: "application/javascript" });
+  const url = URL.createObjectURL(blob);
+  try { return new Worker(url, { type: "classic", name: "orion-exec-v1" }); }
+  finally { URL.revokeObjectURL(url); }
 }

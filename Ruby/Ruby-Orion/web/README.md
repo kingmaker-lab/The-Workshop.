@@ -6,6 +6,28 @@ Ruby Orion Studio is a browser-based Ruby engineering workbench focused on guide
 practice, repeatable tests and **locally controlled execution**. No Ruby program is
 executed on the Cloudflare Worker.
 
+## Mintaka first-party loader and real browser CI (staging)
+
+Reproducible build: @ruby/wasm-wasi@2.10.1 + esbuild@0.25.12,
+single IIFE Worker with no external JS imports, pinned in package-lock.json.
+Bundle: runtime/generated/orion-execution-0.4.1.342f9f2773f6b8b955a5.js
+SHA-256: 342f9f2773f6b8b955a547e6184811a19fb225b59b679cff35c93aea4a1a7932
+Size: 109910 bytes.
+
+The coordinator pins this JS hash and the real 30,635,497-byte Ruby/Wasm
+hash; it executes the same verified loader bytes in a disposable Blob Worker
+instead of making another fetch. A real Chromium/CRuby CI harness serves
+both artifacts over a local HTTP origin with no external runtime requests.
+It checks eight labs, 22 intermediate cases, timeout/recovery and tampering.
+
+This is still staging. Cloudflare R2 is disabled and the full Wasm binary
+is NOT first-party hosted on the production domain. Production v0.4.0
+continues to load its JS and Wasm through pinned CDN links.
+The generated v0.4.1 release metadata explicitly says approved=false.
+
+Run: npm ci; npm run build:mintaka; npm run verify:mintaka;
+npm run test:protocol; npm run test:browser.
+
 ## Mintaka v0.4.1 protocol research (not enabled in production)
 
 Two new modules are intentionally staged without replacing the v0.4.0 interpreter:
@@ -26,9 +48,10 @@ The worker invokes the existing real `DefaultRubyVM(compiledModule)` API.
 
 **Deployment gate:** These modules are not wired to `index.html`,
 the `web/scripts/build-worker.rb` deployment bundle, or production.
-The execution worker still imports the pinned Ruby JS loader from jsDelivr,
-and no trustworthy first-party loader hash or approved previous artifact is
-available yet. Therefore `TRUSTED_RELEASES["0.4.0"].loaderSha256` is `null`
+The production v0.4.0 worker still relies on jsDelivr; the experimental
+v0.4.1 Worker is now bundled first-party with a real SHA-256, but the
+full Wasm distribution and a second approved release remain unavailable.
+Therefore `TRUSTED_RELEASES["0.4.0"].loaderSha256` is `null`
 and the coordinator fails closed until a verified first-party loader and
 matching first-party immutable Wasm artifacts exist. The existing v0.4.0
 Playground and Test Bench remain untouched.

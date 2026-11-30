@@ -3,6 +3,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:protocol": "node --test test/runtime-coordinator.test.mjs"
+    "test:protocol": "node --test test/runtime-coordinator.test.mjs",
+    "build:mintaka": "node scripts/build-mintaka-loader.mjs",
+    "verify:mintaka": "node scripts/verify-mintaka-loader.mjs",
+    "test:browser": "node scripts/mintaka-browser-e2e.mjs"
+  },
+  "dependencies": {
+    "@ruby/wasm-wasi": "2.10.1",
+    "@ruby/3.4-wasm-wasi": "2.10.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.57.0"
   }
 }
