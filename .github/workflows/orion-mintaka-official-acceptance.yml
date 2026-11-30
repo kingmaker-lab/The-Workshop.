@@ -1,9 +1,21 @@
 name: Orion Mintaka official first-party acceptance (v0.4 preserved)
 on:
   push:
-    branches: [feat/orion-v041-kv-firstparty-runtime]
+    branches: [main, feat/orion-v041-kv-firstparty-runtime]
     paths:
+      - 'Ruby/Ruby-Orion/web/runtime/cloudflare/**'
+      - 'Ruby/Ruby-Orion/web/runtime/generated/**'
+      - 'Ruby/Ruby-Orion/web/assets/runtime-coordinator.js'
       - 'Ruby/Ruby-Orion/web/scripts/mintaka-official-smoke.mjs'
+      - 'Ruby/Ruby-Orion/web/scripts/mintaka-browser-e2e.mjs'
+      - '.github/workflows/orion-mintaka-official-acceptance.yml'
+  pull_request:
+    paths:
+      - 'Ruby/Ruby-Orion/web/runtime/cloudflare/**'
+      - 'Ruby/Ruby-Orion/web/runtime/generated/**'
+      - 'Ruby/Ruby-Orion/web/assets/runtime-coordinator.js'
+      - 'Ruby/Ruby-Orion/web/scripts/mintaka-official-smoke.mjs'
+      - 'Ruby/Ruby-Orion/web/scripts/mintaka-browser-e2e.mjs'
       - '.github/workflows/orion-mintaka-official-acceptance.yml'
 permissions:
   contents: read
