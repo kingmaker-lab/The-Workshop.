@@ -1,26 +1,15 @@
-name: Orion Mintaka official first-party acceptance (v0.4 preserved)
+name: Orion Mintaka official runtime and legacy acceptance
 on:
   push:
-    branches: [main, feat/orion-v041-kv-firstparty-runtime]
+    branches: [main]
     paths:
-      - 'Ruby/Ruby-Orion/web/runtime/cloudflare/**'
-      - 'Ruby/Ruby-Orion/web/runtime/generated/**'
-      - 'Ruby/Ruby-Orion/web/assets/runtime-coordinator.js'
-      - 'Ruby/Ruby-Orion/web/scripts/mintaka-official-smoke.mjs'
-      - 'Ruby/Ruby-Orion/web/scripts/mintaka-browser-e2e.mjs'
+      - 'Ruby/Ruby-Orion/web/runtime/promotion-state.json'
       - '.github/workflows/orion-mintaka-official-acceptance.yml'
-  pull_request:
-    paths:
-      - 'Ruby/Ruby-Orion/web/runtime/cloudflare/**'
-      - 'Ruby/Ruby-Orion/web/runtime/generated/**'
-      - 'Ruby/Ruby-Orion/web/assets/runtime-coordinator.js'
-      - 'Ruby/Ruby-Orion/web/scripts/mintaka-official-smoke.mjs'
-      - 'Ruby/Ruby-Orion/web/scripts/mintaka-browser-e2e.mjs'
-      - '.github/workflows/orion-mintaka-official-acceptance.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  original-v040-preservation:
+  root-promotion-and-v040-preservation:
     runs-on: ubuntu-latest
     timeout-minutes: 7
     defaults:
@@ -31,10 +20,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify byte-identical v0.4 site and new immutable routes
+      - name: Verify Mintaka default and byte-identical v0.4 contingency routes
         run: node scripts/mintaka-official-smoke.mjs
   official-chromium:
-    needs: original-v040-preservation
+    needs: root-promotion-and-v040-preservation
     runs-on: ubuntu-latest
     timeout-minutes: 12
     defaults:
