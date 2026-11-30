@@ -6,6 +6,21 @@ Ruby Orion Studio is a browser-based Ruby engineering workbench focused on guide
 practice, repeatable tests and **locally controlled execution**. No Ruby program is
 executed on the Cloudflare Worker.
 
+## Orion Pro Foundation v0.4
+
+This release validates the exact **30,635,497-byte CRuby 3.4 WebAssembly binary**
+with a pinned SHA-256 digest before compilation. The manifest is available at
+`/runtime/manifest.json`; a mismatch prevents code execution.
+
+**Not yet self-hosted or offline.** The binary and JS module graph still depend
+on jsDelivr. The WASM hash does not cover third-party JavaScript modules. The
+Cloudflare account did not have R2 enabled at this milestone, and the WASM is
+larger than the 25 MiB per-file Static Assets limit.
+
+The stable eight laboratories, 22 intermediate challenge test cases, timeout,
+local drafts and CLI remain in place. Follow-up milestones: self-hosted runtime
+(after suitable storage is available), VFS, tracing and benchmarks.
+
 ## Environments
 
 | Environment | Capabilities |

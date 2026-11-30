@@ -102,9 +102,32 @@ class OrionStudioTest < Minitest::Test
     end
   end
 
+
+  def test_runtime_integrity_manifest
+    manifest = JSON.parse(File.read(File.join(ROOT, "runtime/manifest.json")))
+    runtime = manifest.fetch("runtime")
+    assert_equal 1, manifest.fetch("schema_version")
+    assert_equal "0.4.0-pro-foundation", manifest.fetch("studio_version")
+    assert_equal false, runtime.fetch("self_hosted")
+    assert_equal false, runtime.fetch("offline_available")
+    assert_equal "4b814fc9d13505ea5b4c1f3bd3a7cc7ccca137f551196b9b21f0a7caf9cc5878", runtime.fetch("sha256")
+    assert_equal 30635497, runtime.fetch("bytes")
+    assert runtime.fetch("url").start_with?("https://cdn.jsdelivr.net/npm/@ruby/3.4-wasm-wasi@2.10.1/")
+    worker = File.read(File.join(ROOT, "assets/ruby-worker.js"))
+    assert_includes worker, runtime.fetch("sha256")
+    assert_includes worker, runtime.fetch("url")
+    assert_includes worker, "crypto.subtle.digest"
+    assert_includes worker, "EXPECTED_RUNTIME_BYTES"
+    assert_includes worker, 'type: "integrity"'
+    html = File.read(File.join(ROOT, "index.html"))
+    assert_includes html, "runtime-integrity"
+    assert_includes html, "/runtime/manifest.json"
+  end
+
   def test_builder_has_assets_security_headers_and_method_guards
     builder = File.read(File.join(ROOT, "scripts/build-worker.rb"))
     assert_includes builder, "/assets/bench.js"
+    assert_includes builder, "/runtime/manifest.json"
     assert_includes builder, "wasm-unsafe-eval"
     assert_includes builder, "frame-ancestors 'none'"
     assert_includes builder, '"HEAD"'
