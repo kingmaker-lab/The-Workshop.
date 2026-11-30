@@ -1,4 +1,4 @@
-# 💎 Ruby Orion Studio v0.4.0 + Mintaka v0.4.1 Runtime
+# 💎 Ruby Orion Studio v0.4.1 · Mintaka
 
 **The Workshop Ruby Initiative · 4 interactive environments · CRuby 3.4 + WebAssembly**
 
@@ -6,15 +6,47 @@ Ruby Orion Studio is a browser-based Ruby engineering workbench focused on guide
 practice, repeatable tests and **locally controlled execution**. No Ruby program is
 executed on the Cloudflare Worker.
 
-## Ruby Orion Mintaka 0.4.1 | Opt-in Playground + Test Bench
+## Estado de produção: Mintaka v0.4.1 como Studio padrão
 
-**Opt-in preview:** https://orion-mintaka-ui-preview.wolfpackworkshop.workers.dev/mintaka/
+**Domínio oficial:** https://orion.wolfpackworkshop.workers.dev/  
+**Contingência v0.4.0:** https://orion.wolfpackworkshop.workers.dev/legacy/  
+**Override explícito:** `/?engine=v0.4.0`  
+**Bancada Mintaka:** `/mintaka/`
 
-The 0.4.1 UI integration is an **explicit separate route**, not a default
-Studio promotion. The historical / and /assets/* responses and CSP remain
-unchanged. The opt-in page is constructed deterministically from index.html
-with distinct CSP, an opt-in banner, stable `data-testid` selectors and a
-clear link back to the stable Studio v0.4.0. No user-data upload, server-side
+Desde a promoção controlada de 2026-11-30, a raiz usa o
+`OrionExecutionFacade` first-party em `mintaka-0.4.1` para Playground
+e Test Bench. O HTML v0.4.0 e seus scripts/dados históricos são
+preservados na rota `/legacy/`, **sem fallback silencioso** se ocorrer
+divergência de hash, falha de smoke ou quarentena.
+
+O último aceite no Chromium, contra o domínio oficial, comprovou:
+**8/8 laboratórios, 25/25 execuções (22 intermediárias e 3 básicas)**,
+isolamento de `stdin`/constantes, dois watchdogs de ~9 segundos com
+recuperação, botão Parar, erro Ruby sem quarentena, somente uma compilação
+WebAssembly por sessão e **0 requisições externas**. `/mintaka/` também
+foi revalidado. Os recursos históricos foram comparados por hash e CSP,
+e o manifesto mantém `previous:null`.
+
+- [Aceite da raiz e de /mintaka/](https://github.com/kingmaker-lab/The-Workshop./actions/runs/46445678761)
+- [Aceite do runtime e da contingência](https://github.com/kingmaker-lab/The-Workshop./actions/runs/46445678716)
+- [Runbook de promoção e rollback](runtime/PROMOTION_ROLLBACK.md)
+
+**Distribuição:** o Wasm de 30.635.497 bytes é servido first-party por
+dois fragmentos no Workers KV; R2 ainda não está habilitado. O fallback
+operacional muda a rota padrão e **não** equivale a um `previous`
+first-party aprovado. A v0.4.0 exige uma escolha explícita.
+
+Os tópicos abaixo preservam a cronologia da fase experimental e das
+versões anteriores.
+
+## Histórico: etapa opt-in do Playground e Test Bench
+
+**Prévia original (histórico):** https://orion-mintaka-ui-preview.wolfpackworkshop.workers.dev/mintaka/
+
+During the pre-promotion milestone, the 0.4.1 UI integration was confined
+to an **explicit separate route**. The historical / and /assets/* were
+unchanged at that time. The opt-in page was generated from index.html
+with dedicated CSP, test selectors and a link to Studio v0.4.0. No user-data upload, server-side
 Ruby execution, Service Worker or automatic fallback.
 
 Two first-party ES modules:
@@ -60,18 +92,18 @@ The opt-in Test Bench uses the same sample/reference programs as the CI, but
 reference solutions are read only from GitHub Actions and are **not served to
 students/users as public runtime assets**.
 
-The full v0.4.1 Studio promotion remains a separate milestone that requires
-cross-browser evaluation, user-experience checks, compatibility testing,
-repeat timeouts, and acceptance against the official Orion domain.
+The default Studio promotion was subsequently accepted on 2026-11-30 in
+Chromium. Broader cross-browser, low-memory and accessibility testing remain
+future hardening objectives.
 
-## Mintaka v0.4.1 | Cloudflare first-party runtime published (runtime only)
+## Histórico: entrega do runtime first-party antes da promoção da interface
 
 **Official origin:** https://orion.wolfpackworkshop.workers.dev/
 
-The immutable Mintaka runtime assets are first-party on the **official Orion
-domain**. The **main Studio stays on the existing v0.4.0 executor**: a dedicated
-additive Worker facade imports the legacy v0.4 implementation unchanged and
-routes only the new /runtime/* paths to Mintaka.
+At that milestone, immutable Mintaka runtime assets became first-party on
+the official domain, while the main Studio still used the v0.4.0 executor.
+The facade now routes the main Studio to Mintaka and the exact legacy HTML
+to /legacy/, with the historical /assets/* files unchanged.
 
 The Cloudflare account has R2 disabled (API 10042). A separate Workers KV
 namespace `ruby-orion-mintaka-runtime-v041` stores two verified WASM shards:
@@ -110,12 +142,11 @@ CI-reproduced v0.4 Worker with byte-exact public responses verified by
 identical source bytes to a previous hand-deployed Cloudflare bundle;
 an incomplete earlier snapshot was removed from the branch.
 
-**Remaining release gate:** The Studio UI itself still uses v0.4.0.
-Promoting the full v0.4.1 Studio interface requires wiring Playground/Test
-Bench to OrionRuntimeCoordinator and performing a separate UI/compatibility
-acceptance. Do not equate first-party runtime readiness with root UI promotion.
+**Gate resolved:** The Playground/Test Bench integration and post-promotion
+Chromium acceptance were completed later (see the current production status
+above). This runtime-only milestone is retained for audit history.
 
-## Mintaka first-party loader and real browser CI (staging)
+## Histórico: empacotamento first-party do loader e CI
 
 Reproducible build: @ruby/wasm-wasi@2.10.1 + esbuild@0.25.12,
 single IIFE Worker with no external JS imports, pinned in package-lock.json.
@@ -129,18 +160,18 @@ instead of making another fetch. A real Chromium/CRuby CI harness serves
 both artifacts over a local HTTP origin with no external runtime requests.
 It checks eight labs, 22 intermediate cases, timeout/recovery and tampering.
 
-The Wasm is now served first-party using KV on the official domain, while
-production's **root v0.4.0 UI** continues to use its original pinned CDN
-worker. The build metadata has approved=false because the full v0.4.1 UI
-release is not promoted; the separately verified first-party runtime release
-manifest authorizes current=0.4.1 against local trusted hashes.
+During the runtime-only milestone, the root still used the original v0.4
+CDN worker. The root is now Mintaka; that previous worker is accessible
+explicitly via /legacy/. The pinned runtime release manifest authorizes
+current=0.4.1 against local trusted hashes. Historical build metadata
+must not be confused with the runtime's live trust decisions.
 
 Run: npm ci; npm run build:mintaka; npm run verify:mintaka;
 npm run test:protocol; npm run test:browser.
 
-## Mintaka v0.4.1 protocol research (not enabled in production)
+## Histórico: pesquisa do protocolo orion-exec/1
 
-Two new modules are intentionally staged without replacing the v0.4.0 interpreter:
+These modules were originally staged without replacing the v0.4.0 interpreter:
 
 - `assets/runtime-coordinator.js`: `orion-exec/1` state machine,
   trusted release pins, first-party artifact path checks, strict hash validation,
@@ -156,12 +187,11 @@ The reference implementation's fake `globalThis.__ORION_CREATE_RUBY_VM__`
 and non-existent `DefaultRubyVM.fromModule` method are **not** used.
 The worker invokes the existing real `DefaultRubyVM(compiledModule)` API.
 
-**Deployment gate:** The v0.4.1 coordinator and Worker are available on
-the official /runtime/acceptance/ route but NOT wired to the root v0.4.0
-Playground or Test Bench. Both first-party JS and Wasm assets are now
-verified in the official Worker. The **v0.4.0 fallback pin** is deliberately
-unset because no separate first-party v0.4.0 loader exists; `previous:null`
-prevents fictional rollback. Existing root v0.4.0 stays untouched.
+**Deployment status now:** The coordinator and Worker are wired into the
+root v0.4.1 Playground/Test Bench and remain independently available at
+/runtime/acceptance/. The v0.4.0 HTML and executor are preserved at
+/legacy/, but no separate first-party v0.4.0 runtime release is pinned;
+`previous:null` intentionally prevents fictional internal rollback.
 
 To run protocol tests locally:
 
@@ -172,7 +202,7 @@ node --check assets/runtime-coordinator.js
 node --check assets/execution-worker.js
 ```
 
-## Orion Pro Foundation v0.4
+## Histórico: Orion Pro Foundation v0.4
 
 This release validates the exact **30,635,497-byte CRuby 3.4 WebAssembly binary**
 with a pinned SHA-256 digest before compilation. The manifest is available at
@@ -212,9 +242,9 @@ Actual OS processes, UNIX pipes and native IPC remain limited to the local Orion
 
 Never paste secrets or genuinely malicious code into the playground: Web Workers
 and WebAssembly provide operational separation and termination, not a
-security-grade sandbox. The external WASM module is pinned to the
-`@ruby/wasm-wasi@2.10.1` and `@ruby/3.4-wasm-wasi@2.10.1` packages on jsDelivr.
-Avoid relying on its CDN integrity or on browser-side tests for formal certification.
+security-grade sandbox. Mintaka loads pinned, verified first-party Ruby/Wasm
+artifacts; the explicit v0.4.0 contingency still uses its historical CDN.
+Neither browser-side checks nor the package pin amount to formal certification.
 
 ## Constraints and verification
 
@@ -242,9 +272,10 @@ node --check dist/worker.mjs
 python3 -m http.server 8080
 ```
 
-In the browser, `/?selftest=1` checks Ruby runtime startup and
-`/?benchtest=1` executes the EXP-001 suite, setting the hidden
-`#bench-selftest` marker to `passed` on success.
+The historic selftest flags are for the v0.4 executor:
+`/legacy/?selftest=1` and `/legacy/?benchtest=1`. The Mintaka default
+is accepted through the real Playground/Test Bench controls in Chromium
+(`npm run test:ui` with `ORION_UI_PATH=/`).
 
 CI currently runs the native CLI on **Linux / Ruby 3.3 and 3.4** and the
 Studio validator on **Linux / Ruby 3.4**. Windows validation is pending:
@@ -261,14 +292,17 @@ included in the public static-asset bundle.
 Independent Cloudflare Worker:
 https://orion.wolfpackworkshop.workers.dev/
 
-The build tool generates `dist/worker.mjs`, a standalone static bundle.
-GitHub pushes and merges do not deploy automatically. Deploy the verified
-bundle manually with least-privilege authorization.
+`scripts/build-worker.rb` generates the historical legacy bundle;
+`scripts/build-mintaka-facade.mjs` generates the current three-module
+Worker with default mode `mintaka-0.4.1`. GitHub commits do not deploy
+automatically. Deploy the verified facade with least-privilege authorization.
+For an explicit operational rollback, set `ORION_DEFAULT_ENGINE=legacy-0.4.0`
+and follow [the rollback procedure](runtime/PROMOTION_ROLLBACK.md).
 
 ## Future hardening
 
-- Self-host and integrity-pin the Ruby/WASM interpreter rather than depending
-  on third-party CDN availability.
+- Evaluate replacing the first-party KV-sharded Wasm distribution with R2,
+  including performance, transfer compression, consistency and operational cost.
 - Test multiple browser engines and lower-memory devices.
 - Add optional local multi-file projects, error annotations and more robust
   diagnostics while keeping the native process supervisor private.
