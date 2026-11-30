@@ -1,0 +1,44 @@
+name: Orion Mintaka Bundle (Experimental)
+on:
+  push:
+    branches: [feat/orion-v041-first-party-loader]
+    paths:
+      - 'Ruby/Ruby-Orion/web/assets/execution-worker.js'
+      - 'Ruby/Ruby-Orion/web/scripts/build-mintaka-loader.mjs'
+      - 'Ruby/Ruby-Orion/web/package.json'
+      - '.github/workflows/orion-mintaka-bundle.yml'
+permissions:
+  contents: write
+jobs:
+  build-loader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Ruby/Ruby-Orion/web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve dependency tree from exact package versions
+        run: |
+          npm install --package-lock-only --no-audit --no-fund
+          npm ci --no-audit --no-fund
+      - name: Bundle Ruby/WASI loader as one classic Worker and hash
+        run: |
+          npm run build:mintaka
+          npm run verify:mintaka
+          node --test test/runtime-coordinator.test.mjs
+      - name: Pin build and package lock in feature branch
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Ruby/Ruby-Orion/web/package-lock.json Ruby/Ruby-Orion/web/runtime/generated/
+          if ! git diff --cached --quiet; then
+            git commit -m "build(mintaka): pin first-party worker bundle SHA-256"
+            git push origin HEAD:feat/orion-v041-first-party-loader
+          fi
