@@ -34,7 +34,15 @@ export const TRUSTED_RELEASES = Object.freeze({
     packageName: "@ruby/3.4-wasm-wasi@2.10.1",
     wasmSizeBytes: 30635497,
     wasmSha256: "4b814fc9d13505ea5b4c1f3bd3a7cc7ccca137f551196b9b21f0a7caf9cc5878",
-    loaderSha256: null  // Not a first-party loader yet; fail closed.
+    loaderSha256: null  // No first-party loader for v0.4.0; fail closed.
+  }),
+  "0.4.1": Object.freeze({
+    rubyVersion: "3.4",
+    packageName: "@ruby/3.4-wasm-wasi@2.10.1",
+    wasmSizeBytes: 30635497,
+    wasmSha256: "4b814fc9d13505ea5b4c1f3bd3a7cc7ccca137f551196b9b21f0a7caf9cc5878",
+    loaderSizeBytes: 109910,
+    loaderSha256: "342f9f2773f6b8b955a547e6184811a19fb225b59b679cff35c93aea4a1a7932"
   })
 });
 
@@ -85,7 +93,7 @@ function errorCode(error) {
 
 export class OrionRuntimeCoordinator {
   constructor({
-    workerFactory,
+    workerFactory = verifiedBlobWorkerFactory,
     manifestUrl = "/runtime/releases.v1.json",
     trustedReleases = TRUSTED_RELEASES,
     maxDownloadBytes = MAX_DOWNLOAD_BYTES,

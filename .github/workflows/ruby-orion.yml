@@ -70,6 +70,13 @@ jobs:
           node --check assets/execution-worker.js
       - name: Mintaka protocol and recovery tests
         run: node --test test/runtime-coordinator.test.mjs
+      - name: Verify reproducible Mintaka bundle and digest
+        run: |
+          npm ci --no-audit --no-fund
+          npm run verify:mintaka
+          npm run build:mintaka
+          npm run verify:mintaka
+          git diff --exit-code -- runtime/generated
       - name: Rebuild deployable Worker and check syntax
         run: |
           ruby scripts/build-worker.rb
