@@ -6,6 +6,42 @@ Ruby Orion Studio is a browser-based Ruby engineering workbench focused on guide
 practice, repeatable tests and **locally controlled execution**. No Ruby program is
 executed on the Cloudflare Worker.
 
+## Mintaka v0.4.1 protocol research (not enabled in production)
+
+Two new modules are intentionally staged without replacing the v0.4.0 interpreter:
+
+- `assets/runtime-coordinator.js`: `orion-exec/1` state machine,
+  trusted release pins, first-party artifact path checks, strict hash validation,
+  bounded network retries, session-only quarantine, compiled module cache,
+  disposable smoke and execution workers, and 9-second watchdog.
+- `assets/execution-worker.js`: one `INIT`, one `RUN`, matching request IDs,
+  ready/smoke handshake, a single fresh CRuby VM per worker and bounded stdout/stderr.
+- `test/runtime-coordinator.test.mjs`: deterministic Node tests for release
+  authorization, smoke isolation, timeout recovery, duplicate messages, hash
+  mismatch and approved fallback, 404 versus 429 retry, and payload caps.
+
+The reference implementation's fake `globalThis.__ORION_CREATE_RUBY_VM__`
+and non-existent `DefaultRubyVM.fromModule` method are **not** used.
+The worker invokes the existing real `DefaultRubyVM(compiledModule)` API.
+
+**Deployment gate:** These modules are not wired to `index.html`,
+the `web/scripts/build-worker.rb` deployment bundle, or production.
+The execution worker still imports the pinned Ruby JS loader from jsDelivr,
+and no trustworthy first-party loader hash or approved previous artifact is
+available yet. Therefore `TRUSTED_RELEASES["0.4.0"].loaderSha256` is `null`
+and the coordinator fails closed until a verified first-party loader and
+matching first-party immutable Wasm artifacts exist. The existing v0.4.0
+Playground and Test Bench remain untouched.
+
+To run protocol tests locally:
+
+```sh
+cd Ruby/Ruby-Orion/web
+node --test test/runtime-coordinator.test.mjs
+node --check assets/runtime-coordinator.js
+node --check assets/execution-worker.js
+```
+
 ## Orion Pro Foundation v0.4
 
 This release validates the exact **30,635,497-byte CRuby 3.4 WebAssembly binary**

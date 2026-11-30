@@ -66,6 +66,10 @@ jobs:
           node --check assets/studio.js
           node --check assets/bench.js
           node --check assets/ruby-worker.js
+          node --check assets/runtime-coordinator.js
+          node --check assets/execution-worker.js
+      - name: Mintaka protocol and recovery tests
+        run: node --test test/runtime-coordinator.test.mjs
       - name: Rebuild deployable Worker and check syntax
         run: |
           ruby scripts/build-worker.rb
