@@ -10,6 +10,14 @@ const target = path.join(root, "runtime", "generated");
 const entry = path.join(root, "assets", "execution-worker.js");
 const source = await readFile(entry);
 const sourceSha = createHash("sha256").update(source).digest("hex");
+const wasmPath = path.join(root, "node_modules/@ruby/3.4-wasm-wasi/dist/ruby+stdlib.wasm");
+const wasmBytes = await readFile(wasmPath);
+const wasmSha = createHash("sha256").update(wasmBytes).digest("hex");
+if (wasmSha !== "4b814fc9d13505ea5b4c1f3bd3a7cc7ccca137f551196b9b21f0a7caf9cc5878" ||
+    wasmBytes.byteLength !== 30635497) {
+  throw new Error("PINNED_WASM_PACKAGE_INTEGRITY_MISMATCH");
+}
+
 
 const built = await build({
   entryPoints: [entry],
