@@ -95,3 +95,14 @@ jobs:
       - name: Mintaka opt-in UI Chromium acceptance
         timeout-minutes: 8
         run: node scripts/mintaka-ui-browser-e2e.mjs
+      - name: Promoted Mintaka default root UI Chromium acceptance (local)
+        timeout-minutes: 8
+        env:
+          ORION_UI_PATH: /
+        run: npm run test:ui
+      - name: Verify operational rollback and restore release build
+        run: |
+          ORION_DEFAULT_ENGINE=legacy-0.4.0 node scripts/build-mintaka-facade.mjs
+          node --test test/mintaka-operational-rollback.test.mjs
+          node scripts/build-mintaka-facade.mjs
+          node --test test/mintaka-facade.test.mjs
