@@ -204,7 +204,7 @@ try {
       "--silent", "--show-error", "--fail", "--head",
       origin + "/runtime/ruby-3.4-0.4.1.4b814fc9d13505ea5b4c.wasm"
     ], { encoding: "utf8", timeout: 30000 });
-    assert.match(wireHeaders, /^content-length:\\s*30635497\\s*$/im);
+    assert.match(wireHeaders, /^content-length:\s*30635497\s*$/im);
     assert.match(response.headers()["cache-control"] || "", /31536000.*immutable/);
     const etag = response.headers()["etag"] || "";
     assert(etag.includes("4b814fc9d13505ea"), "strong immutable ETag expected");
