@@ -115,6 +115,42 @@ try {
   assert.equal(recovered.quarantine,previous.quarantined);
   assert.equal(recovered.count,1);
 
+  // Repeated watchdog must terminate another infinite loop, then recover.
+  const repeatStarted=Date.now();
+  await page.getByTestId("playground-code").fill("while true; end");
+  await page.getByTestId("playground-run").click();
+  await page.waitForFunction(()=>document.querySelector("#engine-status")
+    .textContent.includes("TIMEOUT")&&!window.OrionMintakaUI.isBusy(),
+    null,{timeout:16000});
+  const repeatElapsed=Date.now()-repeatStarted;
+  assert(repeatElapsed>=8500&&repeatElapsed<15000,"second watchdog "+repeatElapsed);
+  await page.getByTestId("playground-code").fill('puts "recuperado-duas-vezes"');
+  await page.getByTestId("playground-run").click();
+  await page.waitForFunction(()=>document.querySelector("#stdout")
+    .textContent.includes("recuperado-duas-vezes")&&!window.OrionMintakaUI.isBusy(),
+    null,{timeout:25000});
+
+  // Ruby exceptions display stderr but never quarantine verified artifacts.
+  await page.getByTestId("playground-code").fill('raise "EXPECTED_RUBY_ERROR"');
+  await page.getByTestId("playground-run").click();
+  await page.waitForFunction(()=>document.querySelector("#engine-status")
+    .textContent.includes("RUNTIME_ERROR")&&!window.OrionMintakaUI.isBusy(),
+    null,{timeout:25000});
+  assert.match(await page.getByTestId("playground-stderr").textContent(),/EXPECTED_RUBY_ERROR/);
+  assert.equal(await page.evaluate(()=>window.OrionMintakaUI.coordinator.quarantine.size),0);
+
+  // User Stop aborts the active disposable Worker, then next run succeeds.
+  await page.getByTestId("playground-code").fill("loop {}");
+  await page.getByTestId("playground-run").click();
+  await page.getByTestId("playground-stop").click();
+  await page.waitForFunction(()=>document.querySelector("#elapsed").textContent==="CANCELLED"
+    &&!window.OrionMintakaUI.isBusy(),null,{timeout:25000});
+  await page.getByTestId("playground-code").fill('puts "recuperado-stop"');
+  await page.getByTestId("playground-run").click();
+  await page.waitForFunction(()=>document.querySelector("#stdout")
+    .textContent.includes("recuperado-stop")&&!window.OrionMintakaUI.isBusy(),
+    null,{timeout:25000});
+
   // Test Bench's actual UI executes each lab separately. This is 8 labs,
   // 22 intermediate cases + 3 starters, not the inaccurate 30/30 guess.
   const labs=await page.evaluate(()=>window.OrionStudio.getLabs().map(x=>({
@@ -163,6 +199,7 @@ try {
   console.log("MINTAKA_OPTIN_UI_E2E_PASS",JSON.stringify({
     origin,engines:[final.currentEngine],labs:labs.length,cases:checked,
     intermediate,starter:checked-intermediate,timeoutElapsedMs:elapsed,
+    repeatedTimeoutElapsedMs:repeatElapsed,stopRecovered:true,rubyErrorIsolated:true,
     compiled:final.compiled,quarantine:final.quarantine,
     networkExternal:external.length,pageErrors:pageErrors.length
   }));
