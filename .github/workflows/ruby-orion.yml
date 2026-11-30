@@ -77,6 +77,8 @@ jobs:
           npm run build:mintaka
           npm run verify:mintaka
           git diff --exit-code -- runtime/generated
+      - name: Cloudflare KV shard route and SHA-256 tests
+        run: node --test test/cloudflare-runtime-route.test.mjs
       - name: Mintaka real Chromium / CRuby integration and regression
         timeout-minutes: 9
         run: npm run test:browser
@@ -84,3 +86,6 @@ jobs:
         run: |
           ruby scripts/build-worker.rb
           node --check dist/worker.mjs
+          node scripts/build-mintaka-facade.mjs
+          node --check dist/mintaka/main.mjs
+          node --test test/mintaka-facade.test.mjs

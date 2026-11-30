@@ -1,10 +1,61 @@
-# 💎 Ruby Orion Studio v0.3 | Semi-Pro
+# 💎 Ruby Orion Studio v0.4.0 + Mintaka v0.4.1 Runtime
 
 **The Workshop Ruby Initiative · 4 interactive environments · CRuby 3.4 + WebAssembly**
 
 Ruby Orion Studio is a browser-based Ruby engineering workbench focused on guided
 practice, repeatable tests and **locally controlled execution**. No Ruby program is
 executed on the Cloudflare Worker.
+
+## Mintaka v0.4.1 | Cloudflare first-party runtime published (runtime only)
+
+**Official origin:** https://orion.wolfpackworkshop.workers.dev/
+
+The immutable Mintaka runtime assets are first-party on the **official Orion
+domain**. The **main Studio stays on the existing v0.4.0 executor**: a dedicated
+additive Worker facade imports the legacy v0.4 implementation unchanged and
+routes only the new /runtime/* paths to Mintaka.
+
+The Cloudflare account has R2 disabled (API 10042). A separate Workers KV
+namespace `ruby-orion-mintaka-runtime-v041` stores two verified WASM shards:
+16,777,216 and 13,858,281 bytes. This is a first-party KV alternative,
+**not R2**, and must be evaluated for operational scalability.
+
+The one-time scheduled importer checked the full SHA-256
+`4b814fc9d13505ea5b4c1f3bd3a7cc7ccca137f551196b9b21f0a7caf9cc5878`
+and all 30,635,497 bytes **before** storage. Its Cloudflare cron was disabled
+after the successful 2026-11-30 import. It exposes **no public ingestion API**.
+
+Official routes:
+- `/runtime/releases.v1.json`: no-cache, current=0.4.1, previous=null.
+- `/runtime/ruby-3.4-0.4.1.4b814fc9d13505ea5b4c.wasm`:
+  200, application/wasm, Content-Length 30,635,497, immutable cache, SHA ETag.
+- `/runtime/orion-execution-0.4.1.342f9f2773f6b8b955a5.js`:
+  immutable first-party IIFE, digest and 109,910-byte size pinned.
+- `/runtime/runtime-coordinator.js`: protocol and trusted-release coordinator.
+- `/runtime/acceptance/`: isolated same-origin browser acceptance harness.
+
+**Official-domain acceptance:** GitHub Actions run 46437516767 passed:
+7 v0.4 resources byte-for-byte unchanged, 8/8 labs, 22/22 intermediate
+cases, isolated Ruby VMs, 9-second timeout recovery, one WASM compilation,
+same-size WASM/JS tamper quarantine and **44 first-party / 0 external
+browser requests**. Previous=null means release fallback remains disabled.
+
+The backend uses Workers KV, so evaluate read latency, per-request memory,
+eventual consistency, KV operations and compression before treating this
+transport as the long-term R2 replacement. Missing/malformed shards return
+503 with no-store. Browser-side verification still checks the entire SHA-256
+before WebAssembly.compile().
+
+**Source rollback:** `dist/mintaka/legacy.mjs` is a complete,
+CI-reproduced v0.4 Worker with byte-exact public responses verified by
+`test/mintaka-facade.test.mjs` and official smoke. It is not claimed to have
+identical source bytes to a previous hand-deployed Cloudflare bundle;
+an incomplete earlier snapshot was removed from the branch.
+
+**Remaining release gate:** The Studio UI itself still uses v0.4.0.
+Promoting the full v0.4.1 Studio interface requires wiring Playground/Test
+Bench to OrionRuntimeCoordinator and performing a separate UI/compatibility
+acceptance. Do not equate first-party runtime readiness with root UI promotion.
 
 ## Mintaka first-party loader and real browser CI (staging)
 
@@ -20,10 +71,11 @@ instead of making another fetch. A real Chromium/CRuby CI harness serves
 both artifacts over a local HTTP origin with no external runtime requests.
 It checks eight labs, 22 intermediate cases, timeout/recovery and tampering.
 
-This is still staging. Cloudflare R2 is disabled and the full Wasm binary
-is NOT first-party hosted on the production domain. Production v0.4.0
-continues to load its JS and Wasm through pinned CDN links.
-The generated v0.4.1 release metadata explicitly says approved=false.
+The Wasm is now served first-party using KV on the official domain, while
+production's **root v0.4.0 UI** continues to use its original pinned CDN
+worker. The build metadata has approved=false because the full v0.4.1 UI
+release is not promoted; the separately verified first-party runtime release
+manifest authorizes current=0.4.1 against local trusted hashes.
 
 Run: npm ci; npm run build:mintaka; npm run verify:mintaka;
 npm run test:protocol; npm run test:browser.
@@ -46,15 +98,12 @@ The reference implementation's fake `globalThis.__ORION_CREATE_RUBY_VM__`
 and non-existent `DefaultRubyVM.fromModule` method are **not** used.
 The worker invokes the existing real `DefaultRubyVM(compiledModule)` API.
 
-**Deployment gate:** These modules are not wired to `index.html`,
-the `web/scripts/build-worker.rb` deployment bundle, or production.
-The production v0.4.0 worker still relies on jsDelivr; the experimental
-v0.4.1 Worker is now bundled first-party with a real SHA-256, but the
-full Wasm distribution and a second approved release remain unavailable.
-Therefore `TRUSTED_RELEASES["0.4.0"].loaderSha256` is `null`
-and the coordinator fails closed until a verified first-party loader and
-matching first-party immutable Wasm artifacts exist. The existing v0.4.0
-Playground and Test Bench remain untouched.
+**Deployment gate:** The v0.4.1 coordinator and Worker are available on
+the official /runtime/acceptance/ route but NOT wired to the root v0.4.0
+Playground or Test Bench. Both first-party JS and Wasm assets are now
+verified in the official Worker. The **v0.4.0 fallback pin** is deliberately
+unset because no separate first-party v0.4.0 loader exists; `previous:null`
+prevents fictional rollback. Existing root v0.4.0 stays untouched.
 
 To run protocol tests locally:
 

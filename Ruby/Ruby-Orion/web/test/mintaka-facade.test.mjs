@@ -1,0 +1,75 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import facade from "../dist/mintaka/main.mjs";
+import legacy from "../dist/mintaka/legacy.mjs";
+
+const origin = "https://orion.wolfpackworkshop.workers.dev";
+const request = (pathname, method = "GET") => new Request(origin+pathname,{method});
+const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
+const expectedHash = "342f9f2773f6b8b955a547e6184811a19fb225b59b679cff35c93aea4a1a7932";
+
+test("root remains EXACT byte-level legacy v0.4 source and security headers", async () => {
+  const [oldResponse,facadeResponse] = await Promise.all([
+    legacy.fetch(request("/"),{}), facade.fetch(request("/"),{})
+  ]);
+  assert.equal(oldResponse.status,facadeResponse.status);
+  const oldHtml = await oldResponse.text();
+  const newHtml = await facadeResponse.text();
+  assert.equal(newHtml,oldHtml);
+  for(const h of ["content-security-policy","cache-control","content-type","x-frame-options"])
+    assert.equal(facadeResponse.headers.get(h),oldResponse.headers.get(h));
+  const root = path.resolve(import.meta.dirname,"..");
+  const actual = await readFile(path.join(root,"index.html"),"utf8");
+  assert.equal(newHtml,actual);
+});
+
+test("existing v0.4 bench routes remain untouched", async () => {
+  const [oldResponse,wrappedResponse] = await Promise.all([
+    legacy.fetch(request("/assets/bench.js"),{}),
+    facade.fetch(request("/assets/bench.js"),{})
+  ]);
+  assert.equal(wrappedResponse.status,200);
+  assert.equal(await wrappedResponse.text(),await oldResponse.text());
+  assert.equal(wrappedResponse.headers.get("content-security-policy"),
+               oldResponse.headers.get("content-security-policy"));
+});
+
+test("Mintaka acceptance page isolates CSP without relaxing stable root", async () => {
+  const response=await facade.fetch(request("/runtime/acceptance/"),{});
+  assert.equal(response.status,200);
+  assert.match(response.headers.get("content-security-policy"),/worker-src 'self' blob:/);
+  assert.doesNotMatch(response.headers.get("content-security-policy"),/cdn\.jsdelivr/);
+});
+
+test("first-party JS loader has immutable headers, hash, and no JS imports", async () => {
+  const response=await facade.fetch(
+    request("/runtime/orion-execution-0.4.1.342f9f2773f6b8b955a5.js"),{});
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get("content-type"),"application/javascript; charset=utf-8");
+  assert.match(response.headers.get("cache-control"),/31536000, immutable/);
+  const bytes=Buffer.from(await response.arrayBuffer());
+  assert.equal(bytes.byteLength,109910);
+  assert.equal(sha256(bytes),expectedHash);
+  assert.equal(bytes.includes(Buffer.from("cdn.jsdelivr.net")),false);
+});
+
+test("Wasm route without binding fails closed; existing v0.4 unaffected", async () => {
+  const p="/runtime/ruby-3.4-0.4.1.4b814fc9d13505ea5b4c.wasm";
+  const response=await facade.fetch(request(p),{});
+  assert.equal(response.status,503);
+  assert.equal(response.headers.get("cache-control"),"no-store");
+  const unaffected=await facade.fetch(request("/"),{});
+  assert.equal(unaffected.status,200);
+});
+
+test("historical runtime manifest stays v0.4, new manifest is separate", async () => {
+  const oldManifest=await facade.fetch(request("/runtime/manifest.json"),{});
+  assert.equal(oldManifest.status,200);
+  assert.equal((await oldManifest.json()).studio_version,"0.4.0-pro-foundation");
+  const newManifest=await facade.fetch(request("/runtime/releases.v1.json"),{});
+  assert.equal(newManifest.status,200);
+  assert.equal((await newManifest.json()).channels.previous,null);
+});

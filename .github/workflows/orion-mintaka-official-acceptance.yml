@@ -1,0 +1,53 @@
+name: Orion Mintaka official first-party acceptance (v0.4 preserved)
+on:
+  push:
+    branches: [main, feat/orion-v041-kv-firstparty-runtime]
+    paths:
+      - 'Ruby/Ruby-Orion/web/runtime/cloudflare/**'
+      - 'Ruby/Ruby-Orion/web/runtime/generated/**'
+      - 'Ruby/Ruby-Orion/web/assets/runtime-coordinator.js'
+      - 'Ruby/Ruby-Orion/web/scripts/mintaka-official-smoke.mjs'
+      - 'Ruby/Ruby-Orion/web/scripts/mintaka-browser-e2e.mjs'
+      - '.github/workflows/orion-mintaka-official-acceptance.yml'
+  pull_request:
+    paths:
+      - 'Ruby/Ruby-Orion/web/runtime/cloudflare/**'
+      - 'Ruby/Ruby-Orion/web/runtime/generated/**'
+      - 'Ruby/Ruby-Orion/web/assets/runtime-coordinator.js'
+      - 'Ruby/Ruby-Orion/web/scripts/mintaka-official-smoke.mjs'
+      - 'Ruby/Ruby-Orion/web/scripts/mintaka-browser-e2e.mjs'
+      - '.github/workflows/orion-mintaka-official-acceptance.yml'
+permissions:
+  contents: read
+jobs:
+  original-v040-preservation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    defaults:
+      run:
+        working-directory: Ruby/Ruby-Orion/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify byte-identical v0.4 site and new immutable routes
+        run: node scripts/mintaka-official-smoke.mjs
+  official-chromium:
+    needs: original-v040-preservation
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: Ruby/Ruby-Orion/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned Ruby/Wasm, browser regression dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Run CRuby real against official Orion origin with zero external requests
+        env:
+          ORION_ACCEPTANCE_ORIGIN: https://orion.wolfpackworkshop.workers.dev
+        run: npm run test:browser
