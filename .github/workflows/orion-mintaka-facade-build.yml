@@ -1,10 +1,12 @@
 name: Orion Mintaka additive facade build (staging)
 on:
   push:
-    branches: [feat/orion-mintaka-optin-ui]
+    branches: [feat/orion-mintaka-default-with-legacy-fallback]
     paths:
       - 'Ruby/Ruby-Orion/web/scripts/build-mintaka-facade.mjs'
       - 'Ruby/Ruby-Orion/web/runtime/mintaka-ui/**'
+      - 'Ruby/Ruby-Orion/web/test/mintaka-facade.test.mjs'
+      - 'Ruby/Ruby-Orion/web/test/mintaka-operational-rollback.test.mjs'
       - 'Ruby/Ruby-Orion/web/runtime/cloudflare/acceptance.html'
       - 'Ruby/Ruby-Orion/web/runtime/cloudflare/acceptance.js'
       - 'Ruby/Ruby-Orion/web/runtime/cloudflare/runtime-route.mjs'
@@ -33,6 +35,10 @@ jobs:
           ruby scripts/build-worker.rb
           node scripts/build-mintaka-facade.mjs
           node --test test/mintaka-facade.test.mjs
+          ORION_DEFAULT_ENGINE=legacy-0.4.0 node scripts/build-mintaka-facade.mjs
+          node --test test/mintaka-operational-rollback.test.mjs
+          node scripts/build-mintaka-facade.mjs
+          node --test test/mintaka-facade.test.mjs
           sha256sum dist/mintaka/main.mjs
           test "$(wc -c <dist/mintaka/legacy.mjs)" -gt 100000
           node --check dist/mintaka/legacy.mjs
@@ -45,5 +51,5 @@ jobs:
           git add -f Ruby/Ruby-Orion/web/dist/mintaka/main.mjs Ruby/Ruby-Orion/web/dist/mintaka/legacy.mjs
           if ! git diff --cached --quiet; then
             git commit -m 'build(mintaka): pin audited first-party facade for production staging'
-            git push origin HEAD:feat/orion-mintaka-optin-ui
+            git push origin HEAD:feat/orion-mintaka-default-with-legacy-fallback
           fi
