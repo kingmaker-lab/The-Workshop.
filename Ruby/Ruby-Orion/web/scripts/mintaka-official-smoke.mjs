@@ -49,6 +49,12 @@ assert.match(headers,/^content-type:\s*application\/wasm\s*$/im);
 assert.match(headers,/^content-length:\s*30635497\s*$/im);
 assert.match(headers,/^cache-control:\s*public,\s*max-age=31536000,\s*immutable\s*$/im);
 assert.match(headers,/^etag:\s*"sha256-4b814fc9d13505ea5b4c1f3bd3a7cc7ccca137f551196b9b21f0a7caf9cc5878"\s*$/im);
+const compressedHeaders=execFileSync("curl",[
+  "--silent","--show-error","--fail","--head",
+  "--header","Accept-Encoding: br, gzip",BASE+wasmUrl
+],{encoding:"utf8",timeout:30000});
+const encoding=compressedHeaders.match(/^content-encoding:\s*([^\r\n]+)/im)?.[1] || "identity";
+console.log("OFFICIAL_WASM_TRANSPORT_ENCODING:",encoding.trim());
 const testPage=await fetch(BASE+"/runtime/acceptance/");
 assert.equal(testPage.status,200);
 assert.match(testPage.headers.get("content-security-policy"),/worker-src 'self' blob:/);
