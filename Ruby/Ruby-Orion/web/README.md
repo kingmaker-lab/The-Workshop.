@@ -6,6 +6,43 @@ Ruby Orion Studio is a browser-based Ruby engineering workbench focused on guide
 practice, repeatable tests and **locally controlled execution**. No Ruby program is
 executed on the Cloudflare Worker.
 
+## Mintaka v0.4.1 | Cloudflare first-party runtime staging
+
+R2 is currently disabled on this account (Cloudflare API 10042:
+'Please enable R2 through the Cloudflare Dashboard'). Until enabled,
+a dedicated Workers KV namespace named ruby-orion-mintaka-runtime-v041
+stores two shards of the verified Ruby/Wasm artifact: 16 MiB and the
+remaining 13,858,281 bytes. This avoids the 25 MiB per-value limit.
+
+Source: runtime/cloudflare/importer.worker.mjs (scheduled-only verified
+one-time import; no HTTP upload), runtime-route.mjs (read-only facade),
+preview-main.mjs (Cloudflare preview), and acceptance.html/acceptance.js.
+
+Preview: https://orion-mintaka-firstparty-preview.wolfpackworkshop.workers.dev/
+  /runtime/releases.v1.json      no-cache; current 0.4.1; previous null
+  /runtime/ruby-3.4-0.4.1.4b814fc9d13505ea5b4c.wasm
+                                 immutable; SHA-256 pinned; 503 until imported
+  /runtime/orion-execution-0.4.1.342f9f2773f6b8b955a5.js
+                                 immutable first-party JS loader
+  /runtime/acceptance/          isolated browser smoke/regression harness
+  /runtime/storage-status.json  read-only import readiness
+
+The binary is verified on the importer's side before being split into KV
+objects and verified again in the client as a 30,635,497-byte SHA-256-pinned
+ArrayBuffer prior to WebAssembly.compile(). Missing or malformed shards
+produce HTTP 503 no-store, never a truncated/incorrect Wasm response.
+
+Chrome remote CI uses ORION_ACCEPTANCE_ORIGIN to run eight labs, 22 cases,
+a real 9-second timeout and recovery, and same-size integrity tamper tests
+with zero external JS/Wasm browser requests. The first-party full-browser
+job is explicitly skipped (not counted as passed) if the Wasm route is 503.
+
+Workers KV is a temporary delivery alternative, not a claim of R2 storage.
+Evaluate KV eventual consistency, multi-shard read operations, memory,
+latency and compression before deciding whether to keep this transport.
+Do NOT promote root Studio or merge the release as production-ready
+before remote browser acceptance. The stable v0.4.0 executor is unchanged.
+
 ## Mintaka first-party loader and real browser CI (staging)
 
 Reproducible build: @ruby/wasm-wasi@2.10.1 + esbuild@0.25.12,
