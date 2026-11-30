@@ -66,10 +66,10 @@ class FakeWorker {
       queueMicrotask(() => {
         if (this.purpose === "smoke") {
           this.emit({ ...event, type: "SMOKE_OK",
-            rubyVersion: this.options.wrongRuby ? "0.0" : "3.4" });
+            rubyVersion: this.options.wrongRuby ? "0.0" : (this.options.fullRubyVersion ? "3.4.7" : "3.4") });
         } else {
           this.emit({ ...event, type: "READY",
-            rubyVersion: this.options.wrongRuby ? "0.0" : "3.4", state: "initialized" });
+            rubyVersion: this.options.wrongRuby ? "0.0" : (this.options.fullRubyVersion ? "3.4.7" : "3.4"), state: "initialized" });
         }
       });
     }
@@ -91,7 +91,7 @@ class FakeWorker {
 function setup({
   current = CURRENT, previous = null, trusted,
   override = {}, wrongRuby = false, wrongId = false,
-  hangNext, duplicate = false, initTimeoutMs = 300,
+  hangNext, duplicate = false, fullRubyVersion = false, initTimeoutMs = 300,
   executionTimeoutMs = 100, fetchFailure
 } = {}) {
   const releaseManifest = manifest(current, previous);
@@ -106,7 +106,7 @@ function setup({
   const workers = [];
   let compiles = 0;
   const factory = ({ purpose }) => new FakeWorker(purpose,
-    { wrongRuby, wrongId, hangNext, duplicate }, workers);
+    { wrongRuby, wrongId, hangNext, duplicate, fullRubyVersion }, workers);
   const fetchImpl = async (url) => {
     calls.push(url);
     if (fetchFailure) {
@@ -177,6 +177,15 @@ test("timeout terminates execution; next run recovers without recompilation or l
   assert.equal(next.status, "ok");
   assert.equal(coordinator.quarantine.size, 0);
   assert.equal(getCompiles(), 1);
+});
+
+test("real CRuby minor version 3.4.x accepted for pinned major.minor 3.4", async () => {
+  const { coordinator } = setup({ fullRubyVersion: true });
+  const runtime = await coordinator.resolve();
+  assert.equal(runtime.release.rubyVersion, "3.4");
+  const result = await coordinator.execute({ source: "puts 1" });
+  assert.equal(result.status, "ok");
+  assert.equal(coordinator.quarantine.size, 0);
 });
 
 test("mismatched requestId and duplicate RESULT cannot corrupt completed operation", async () => {

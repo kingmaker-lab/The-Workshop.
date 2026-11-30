@@ -84,6 +84,13 @@ function verifyManifest(m) {
       validateChannel(m.channels.previous));
 }
 
+function matchesRubyVersion(actual, expected) {
+  return typeof actual === "string" && typeof expected === "string" &&
+    (actual === expected ||
+     (actual.startsWith(expected + ".") &&
+      /^[0-9]+(?:\.[0-9]+)*$/.test(actual.slice(expected.length + 1))));
+}
+
 function errorCode(error) {
   if (!error) return "UNKNOWN";
   if (error.name === "AbortError" || error.name === "TimeoutError") return "NETWORK_TIMEOUT";
@@ -259,7 +266,7 @@ export class OrionRuntimeCoordinator {
       worker.onmessage = ({ data }) => {
         if (settled || !this.isMessage(data, op)) return;
         if (data.type === "SMOKE_OK") {
-          if (data.rubyVersion !== release.rubyVersion) finish(false, "SMOKE_VERSION_MISMATCH");
+          if (!matchesRubyVersion(data.rubyVersion, release.rubyVersion)) finish(false, "SMOKE_VERSION_MISMATCH");
           else finish(true);
         } else if (data.type === "FAULT") finish(false, "SMOKE_FAULT:" + String(data.code || "UNKNOWN").slice(0, 60));
       };
@@ -387,7 +394,7 @@ export class OrionRuntimeCoordinator {
       worker.onmessage = ({ data }) => {
         if (settled || !this.isMessage(data, op)) return;
         if (op.state === EXEC_STATE.INITIALIZING && data.type === "READY") {
-          if (data.state !== "initialized" || data.rubyVersion !== runtime.release.rubyVersion) {
+          if (data.state !== "initialized" || !matchesRubyVersion(data.rubyVersion, runtime.release.rubyVersion)) {
             finish(EXEC_STATE.FAILED, { status: "runtime_error", faultCode: "INVALID_READY" });
             return;
           }
