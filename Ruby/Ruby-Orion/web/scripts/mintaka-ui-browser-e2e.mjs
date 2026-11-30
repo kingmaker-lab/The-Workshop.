@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Browser E2E of ACTUAL Mintaka Playground and Test Bench DOM in Chromium.
- * Local mode serves the exact Cloudflare additive facade and pinned KV shards
+ * Local mode serves the exact Cloudflare additive facade and pinned Wasm through simulated KV or R2 bindings
  * through an ephemeral same-origin test server. Remote mode targets /mintaka/
  * on an already deployed preview or the official Orion domain.
  */
@@ -32,10 +32,23 @@ const kv={
     return null;
   }
 };
+const testSource=process.env.ORION_TEST_STORAGE || "kv";
+assert(["kv","r2"].includes(testSource),"Unsupported test storage source");
+const r2Object={
+  size:wasm.byteLength,httpMetadata:{contentType:"application/wasm"},
+  async arrayBuffer(){return toBuffer(wasm);}
+};
+const r2={
+  async head(key){return key===prefix+"/ruby-orion.wasm"?r2Object:null;},
+  async get(key){return key===prefix+"/ruby-orion.wasm"?r2Object:null;}
+};
+const testEnv=testSource==="kv"
+  ?{RUNTIME_ARTIFACT_SOURCE:"kv",RUNTIME_KV:kv}
+  :{RUNTIME_ARTIFACT_SOURCE:"r2",RUNTIME_R2:r2};
 const localServer=createServer(async (req,res)=>{
   try {
     const url="http://127.0.0.1:"+localServer.address().port+req.url;
-    const upstream=await cloudflareWorker.fetch(new Request(url,{method:req.method}),{RUNTIME_KV:kv},{});
+    const upstream=await cloudflareWorker.fetch(new Request(url,{method:req.method}),testEnv,{});
     res.writeHead(upstream.status,Object.fromEntries(upstream.headers));
     if(req.method==="HEAD"){res.end();return;}
     if(upstream.body) for await(const part of upstream.body) res.write(Buffer.from(part));
