@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 import { chromium } from "playwright-core";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -196,7 +197,14 @@ try {
     const response = await page.request.head(origin + "/runtime/ruby-3.4-0.4.1.4b814fc9d13505ea5b4c.wasm");
     assert.equal(response.status(), 200);
     assert.equal(response.headers()["content-type"], "application/wasm");
-    assert.equal(Number(response.headers()["content-length"]), 30635497);
+    // Playwright's APIResponse HEAD abstraction may omit Content-Length even
+    // while the actual HTTP/2 response includes it. Inspect the wire headers
+    // with curl, independently of browser decompression/streaming behavior.
+    const wireHeaders = execFileSync("curl", [
+      "--silent", "--show-error", "--fail", "--head",
+      origin + "/runtime/ruby-3.4-0.4.1.4b814fc9d13505ea5b4c.wasm"
+    ], { encoding: "utf8", timeout: 30000 });
+    assert.match(wireHeaders, /^content-length:\\s*30635497\\s*$/im);
     assert.match(response.headers()["cache-control"] || "", /31536000.*immutable/);
     const etag = response.headers()["etag"] || "";
     assert(etag.includes("4b814fc9d13505ea"), "strong immutable ETag expected");
