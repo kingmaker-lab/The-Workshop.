@@ -11,19 +11,35 @@ const request = (pathname, method = "GET") => new Request(origin+pathname,{metho
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 const expectedHash = "342f9f2773f6b8b955a547e6184811a19fb225b59b679cff35c93aea4a1a7932";
 
-test("root remains EXACT byte-level legacy v0.4 source and security headers", async () => {
-  const [oldResponse,facadeResponse] = await Promise.all([
-    legacy.fetch(request("/"),{}), facade.fetch(request("/"),{})
-  ]);
-  assert.equal(oldResponse.status,facadeResponse.status);
-  const oldHtml = await oldResponse.text();
-  const newHtml = await facadeResponse.text();
-  assert.equal(newHtml,oldHtml);
-  for(const h of ["content-security-policy","cache-control","content-type","x-frame-options"])
-    assert.equal(facadeResponse.headers.get(h),oldResponse.headers.get(h));
-  const root = path.resolve(import.meta.dirname,"..");
-  const actual = await readFile(path.join(root,"index.html"),"utf8");
-  assert.equal(newHtml,actual);
+test("root serves Mintaka by default with a first-party, no-CDN CSP", async () => {
+  const root=await facade.fetch(request("/"),{});
+  assert.equal(root.status,200);
+  const html=await root.text();
+  assert.match(html,/MINTAKA PADRÃO/);
+  assert.match(html,/data-testid="legacy-contingency"/);
+  assert.match(html,/data-testid="playground-code"/);
+  assert.match(html,/\/mintaka\/ui-adapter\.js/);
+  assert.match(root.headers.get("content-security-policy"),/worker-src 'self' blob:/);
+  assert.doesNotMatch(root.headers.get("content-security-policy"),/cdn\.jsdelivr/);
+  const index=await facade.fetch(request("/index.html"),{});
+  assert.equal(await index.text(),html,"/index.html aliases Mintaka default");
+});
+
+test("legacy contingency and explicit ?engine=v0.4.0 preserve v0.4 HTML and headers", async () => {
+  const stable=await legacy.fetch(request("/"),{});
+  const stableHtml=await stable.text();
+  const oldResponses=[
+    await facade.fetch(request("/legacy/"),{}),
+    await facade.fetch(request("/?engine=v0.4.0"),{}),
+    await facade.fetch(request("/index.html?engine=v0.4.0"),{})
+  ];
+  for(const response of oldResponses){
+    assert.equal(response.status,200);
+    assert.equal(await response.text(),stableHtml,"old HTML byte-exact");
+    for(const h of ["content-security-policy","cache-control","content-type","x-frame-options"])
+      assert.equal(response.headers.get(h),stable.headers.get(h));
+  }
+  assert.doesNotMatch(stableHtml,/\/mintaka\/ui-adapter\.js/);
 });
 
 test("existing v0.4 bench routes remain untouched", async () => {
@@ -56,12 +72,12 @@ test("first-party JS loader has immutable headers, hash, and no JS imports", asy
   assert.equal(bytes.includes(Buffer.from("cdn.jsdelivr.net")),false);
 });
 
-test("Wasm route without binding fails closed; existing v0.4 unaffected", async () => {
+test("Wasm route without binding fails closed; explicit v0.4 contingency unaffected", async () => {
   const p="/runtime/ruby-3.4-0.4.1.4b814fc9d13505ea5b4c.wasm";
   const response=await facade.fetch(request(p),{});
   assert.equal(response.status,503);
   assert.equal(response.headers.get("cache-control"),"no-store");
-  const unaffected=await facade.fetch(request("/"),{});
+  const unaffected=await facade.fetch(request("/legacy/"),{});
   assert.equal(unaffected.status,200);
 });
 
@@ -74,7 +90,7 @@ test("historical runtime manifest stays v0.4, new manifest is separate", async (
   assert.equal((await newManifest.json()).channels.previous,null);
 });
 
-test("Mintaka opt-in page preserves legacy root but uses first-party CSP", async () => {
+test("Mintaka /mintaka/ remains distinct from default root with first-party CSP", async () => {
   const response=await facade.fetch(request("/mintaka/"),{});
   assert.equal(response.status,200);
   const html=await response.text();
@@ -88,7 +104,8 @@ test("Mintaka opt-in page preserves legacy root but uses first-party CSP", async
   assert.match(html,/Voltar ao Studio estável v0\.4\.0/);
   assert.doesNotMatch(html,/Não está hospedado neste domínio/);
   const root=(await (await facade.fetch(request("/"),{})).text());
-  assert.doesNotMatch(root,/\/mintaka\/ui-adapter\.js/);
+  assert.match(root,/MINTAKA PADRÃO/);
+  assert.doesNotMatch(root,/MINTAKA OPT-IN ·/);
 });
 
 test("Mintaka UI adapter and shared ExecutionFacade served only as opt-in resources",async()=>{
