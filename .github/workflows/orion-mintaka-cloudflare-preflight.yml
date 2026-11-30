@@ -26,5 +26,13 @@ jobs:
           echo
           echo 'First-party manifest headers:'
           curl --silent --show-error --fail -I "$PREVIEW/runtime/releases.v1.json"
+          echo 'Validate immutable first-party JS loader:'
+          curl --silent --show-error --fail "$PREVIEW/runtime/orion-execution-0.4.1.342f9f2773f6b8b955a5.js" -o /tmp/orion-mintaka-loader.js
+          echo '342f9f2773f6b8b955a547e6184811a19fb225b59b679cff35c93aea4a1a7932  /tmp/orion-mintaka-loader.js' | sha256sum --check
+          test "$(wc -c </tmp/orion-mintaka-loader.js)" -eq 109910
+          if grep -q 'cdn.jsdelivr.net' /tmp/orion-mintaka-loader.js; then
+            echo 'ERROR: unexpected runtime CDN import in the loader'; exit 1
+          fi
+          curl --silent --show-error --fail -I "$PREVIEW/runtime/orion-execution-0.4.1.342f9f2773f6b8b955a5.js" | grep -i 'cache-control: public, max-age=31536000, immutable'
           echo 'First-party Wasm headers (503 is expected until ingestion completes):'
           curl --silent --show-error -I "$PREVIEW/runtime/ruby-3.4-0.4.1.4b814fc9d13505ea5b4c.wasm"
