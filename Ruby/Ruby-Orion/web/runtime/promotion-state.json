@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "release": "Ruby Orion v0.4.1 Mintaka",
+  "default_engine": "mintaka-0.4.1",
+  "contingency_engine": "legacy-0.4.0",
+  "contingency_routes": [
+    "/legacy/",
+    "/?engine=v0.4.0"
+  ],
+  "opt_in_reference": "/mintaka/",
+  "runtime_manifest": "/runtime/releases.v1.json",
+  "runtime_previous": null,
+  "storage": "workers_kv_shards",
+  "source_merge_sha": "d3916587c2850fb3608020b0b9006e110156bde1",
+  "stage": "post_deploy_verification",
+  "official_browser_acceptance": "pending"
+}
