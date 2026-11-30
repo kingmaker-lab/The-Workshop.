@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "studio_version": "0.4.0-pro-foundation",
+  "verified_on": "2026-11-30",
+  "runtime": {
+    "engine": "CRuby",
+    "version": "3.4",
+    "package": "@ruby/3.4-wasm-wasi@2.10.1",
+    "url": "https://cdn.jsdelivr.net/npm/@ruby/3.4-wasm-wasi@2.10.1/dist/ruby+stdlib.wasm",
+    "sha256": "4b814fc9d13505ea5b4c1f3bd3a7cc7ccca137f551196b9b21f0a7caf9cc5878",
+    "bytes": 30635497,
+    "mime_type": "application/wasm",
+    "self_hosted": false,
+    "offline_available": false,
+    "integrity_scope": "WASM binary before compilation only",
+    "distribution": "version-pinned CDN"
+  },
+  "notes": [
+    "No remote Ruby execution",
+    "The external JavaScript ESM graph is not covered by the WASM digest",
+    "WASM/Worker not a full sandbox",
+    "Offline mode and self-hosting remain future work"
+  ]
+}

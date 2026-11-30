@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="description" content="Ruby Orion Studio: escreva e execute Ruby no navegador, explore laboratórios guiados e inspecione arquivos localmente.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-  <title>Ruby Orion Studio v0.3 | The Workshop</title>
+  <title>Ruby Orion Studio v0.4 | Pro Foundation</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/studio.css">
   <script src="/assets/studio.js" defer></script>
@@ -36,7 +36,7 @@
         <h1>O universo Ruby.<br><em>Nas suas mãos.</em></h1>
         <p class="lede">Explore além dos exemplos: escreva Ruby real, construa soluções de engenharia, valide múltiplos casos e acompanhe seus resultados no navegador.</p>
         <div class="hero-metadata">
-          <span><i class="signal"></i> STUDIO / SEMI-PRO v0.3</span>
+          <span><i class="signal"></i> STUDIO / PRO FOUNDATION v0.4</span>
           <span>CRUBY 3.4 + WEBASSEMBLY</span>
           <span>NO SERVER-SIDE EXECUTION</span>
         </div>
@@ -100,7 +100,8 @@
           </div>
         </div>
         <div class="templates"><div><span class="eyebrow">STARTER SNIPPETS</span><p>Experimentos rápidos</p></div><div id="template-list" class="template-list"></div></div>
-        <div class="runtime-caution"><span>◌</span><p><strong>Ambiente de laboratório.</strong> A VM WebAssembly é isolada em um Worker e pode ser interrompida, mas não deve ser tratada como sandbox de segurança completa. Não cole segredos ou código hostil. Processos nativos e sockets não estão disponíveis no WASI deste navegador.</p></div>
+        <div class="runtime-verified" role="status" aria-live="polite"><div><span class="eyebrow">PRO FOUNDATION / INTEGRIDADE DO RUNTIME</span><strong id="runtime-integrity">SHA-256 não verificado. Execute Ruby para conferir.</strong></div><a href="/runtime/manifest.json" target="_blank" rel="noopener noreferrer">Manifesto de integridade ↗</a></div>
+        <div class="runtime-caution"><span>◌</span><p><strong>Ambiente de laboratório.</strong> O Ruby/Wasm é baixado de um CDN fixo e verificado por SHA-256 antes da compilação. <strong>Não está hospedado neste domínio e não funciona offline.</strong> O Worker/WASM não é uma sandbox de segurança completa. Não cole segredos ou código hostil; processos nativos e sockets não estão disponíveis neste ambiente.</p></div>
       </section>
       <section id="panel-labs" class="workspace" role="tabpanel" aria-labelledby="tab-labs" hidden>
         <div class="workspace-heading"><div><p class="eyebrow">ALNITAK + ALNILAM / EXPERIMENTAL ENGINEERING</p><h3>Orion Labs</h3><p>Laboratórios com código executável, resultados esperados e desafios progressivos. O código pode ser alterado à vontade.</p></div><span class="counter" id="lab-count">CARREGANDO LABORATÓRIOS</span></div>

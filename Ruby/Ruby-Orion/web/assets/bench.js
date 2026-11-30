@@ -341,6 +341,11 @@
       el.status.textContent = "CARREGANDO RUBY / WASM";
       return;
     }
+    if (data.type === "integrity") {
+      const info = document.querySelector("#runtime-integrity");
+      if (info) info.textContent = "SHA-256 verificado ✓ · " + String(data.sha256 || "").slice(0, 16) + "…";
+      return;
+    }
     if (data.type === "suite-ready") {
       clearTimeout(bootTimer);
       el.status.textContent = "EXECUTANDO TESTES";

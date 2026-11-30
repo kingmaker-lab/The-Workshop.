@@ -17,17 +17,31 @@ function toBase64(value) {
   return btoa(binary);
 }
 
-async function getCompiledModule() {
+// Hash of pinned WASM binary. JavaScript CDN modules are NOT covered by this digest.
+const EXPECTED_RUNTIME_SHA256 = "4b814fc9d13505ea5b4c1f3bd3a7cc7ccca137f551196b9b21f0a7caf9cc5878";
+const EXPECTED_RUNTIME_BYTES = 30635497;
+
+async function getCompiledModule(id) {
   if (!modulePromise) {
     modulePromise = (async () => {
-      self.postMessage({ type: "booting", message: "Carregando CRuby 3.4 via WebAssembly..." });
+      self.postMessage({ type: "booting", id, message: "Carregando Ruby e verificando SHA-256..." });
       const response = await fetch(WASM_URL, { credentials: "omit", redirect: "error" });
       if (!response.ok) throw new Error("Falha ao carregar Ruby/WASM (HTTP " + response.status + ").");
       const bytes = await response.arrayBuffer();
+      if (bytes.byteLength !== EXPECTED_RUNTIME_BYTES) {
+        throw new Error("WASM recusado: tamanho inesperado (" + bytes.byteLength + " bytes).");
+      }
+      const checksum = await crypto.subtle.digest("SHA-256", bytes);
+      const hex = Array.from(new Uint8Array(checksum), value => value.toString(16).padStart(2, "0")).join("");
+      if (hex !== EXPECTED_RUNTIME_SHA256) {
+        throw new Error("WASM recusado: divergência SHA-256; nada foi executado.");
+      }
       return WebAssembly.compile(bytes);
     })();
   }
-  return modulePromise;
+  const compiled = await modulePromise;
+  self.postMessage({ type: "integrity", id, sha256: EXPECTED_RUNTIME_SHA256 });
+  return compiled;
 }
 
 function rubyProgram(source, stdin) {
@@ -95,7 +109,7 @@ function rubyProgram(source, stdin) {
 }
 
 async function evaluate(source, stdin, id) {
-  const compiled = await getCompiledModule();
+  const compiled = await getCompiledModule(id);
   const { vm } = await DefaultRubyVM(compiled);
   self.postMessage({ type: "running", id });
   const result = vm.eval(rubyProgram(source, stdin));
@@ -130,7 +144,7 @@ self.onmessage = async event => {
       const result = await evaluate(code, input, id);
       self.postMessage({ type: "result", id, ...result });
     } else {
-      await getCompiledModule();
+      await getCompiledModule(id);
       self.postMessage({ type: "suite-ready", id, count: cases.length });
       for (let index = 0; index < cases.length; index++) {
         const before = performance.now();

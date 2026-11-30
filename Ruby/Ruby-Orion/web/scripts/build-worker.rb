@@ -13,7 +13,8 @@ mapping = {
   "/assets/studio.js" => ["assets/studio.js", "application/javascript; charset=utf-8"],
   "/assets/bench.js" => ["assets/bench.js", "application/javascript; charset=utf-8"],
   "/assets/ruby-worker.js" => ["assets/ruby-worker.js", "application/javascript; charset=utf-8"],
-  "/data/labs.json" => ["data/labs.json", "application/json; charset=utf-8"]
+  "/data/labs.json" => ["data/labs.json", "application/json; charset=utf-8"],
+  "/runtime/manifest.json" => ["runtime/manifest.json", "application/json; charset=utf-8"]
 }
 
 assets = mapping.transform_values do |relative, content_type|
