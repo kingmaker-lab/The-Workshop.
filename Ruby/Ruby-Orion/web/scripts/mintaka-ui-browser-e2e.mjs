@@ -43,6 +43,8 @@ const localServer=createServer(async (req,res)=>{
   }catch(err){res.writeHead(500,{"Content-Type":"text/plain"});res.end(String(err));}
 });
 const remote=process.env.ORION_UI_ORIGIN?.replace(/\/+$/,"")||"";
+const uiPath=process.env.ORION_UI_PATH || "/mintaka/";
+assert(["/","/mintaka/"].includes(uiPath),"Unsupported opt-in/default UI target");
 if(!remote)await new Promise(resolve=>localServer.listen(0,"127.0.0.1",resolve));
 const origin=remote||("http://127.0.0.1:"+localServer.address().port);
 const references={};
@@ -62,11 +64,17 @@ try {
     if(new URL(url).origin!==origin) external.push(url);
   });
   page.on("pageerror",error=>pageErrors.push(error.message));
-  const loaded=await page.goto(origin+"/mintaka/",{waitUntil:"domcontentloaded"});
+  const loaded=await page.goto(origin+uiPath,{waitUntil:"domcontentloaded"});
   assert.equal(loaded.status(),200,"opt-in page is available");
   await page.waitForFunction(()=>window.OrionMintakaUI &&
     window.OrionStudio?.getLabs().length===8);
   assert.equal(await page.locator("body").getAttribute("data-orion-engine"),"mintaka-0.4.1");
+  if (uiPath === "/") {
+    assert.equal(await page.getByTestId("legacy-contingency").getAttribute("href"),"/legacy/");
+    const rootHeaders=loaded.headers();
+    assert(!String(rootHeaders["content-security-policy"]||"").includes("cdn.jsdelivr.net"),
+      "Mintaka root must use first-party CSP");
+  }
 
   // Playground isolation and stdin, all through genuine UI controls.
   await page.getByTestId("playground-code").fill(
@@ -197,7 +205,7 @@ try {
   assert.deepEqual(external,[],"Mintaka must never load a CDN resource");
   assert.deepEqual(pageErrors,[],"no unhandled UI errors");
   console.log("MINTAKA_OPTIN_UI_E2E_PASS",JSON.stringify({
-    origin,engines:[final.currentEngine],labs:labs.length,cases:checked,
+    origin,uiPath,engines:[final.currentEngine],labs:labs.length,cases:checked,
     intermediate,starter:checked-intermediate,timeoutElapsedMs:elapsed,
     repeatedTimeoutElapsedMs:repeatElapsed,stopRecovered:true,rubyErrorIsolated:true,
     compiled:final.compiled,quarantine:final.quarantine,

@@ -7,29 +7,43 @@ import { execFileSync } from "node:child_process";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const BASE = "https://orion.wolfpackworkshop.workers.dev";
+const BASE = process.env.ORION_SMOKE_ORIGIN?.replace(/\/+$/, "") || "https://orion.wolfpackworkshop.workers.dev";
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
+// Seven historical surfaces are preserved. The old root now lives at
+// /legacy/ and is also available via the explicit query override.
 const preserved = new Map([
-  ["/", "index.html"],
-  ["/index.html", "index.html"],
+  ["/legacy/", "index.html"],
+  ["/?engine=v0.4.0", "index.html"],
   ["/assets/studio.js", "assets/studio.js"],
   ["/assets/bench.js", "assets/bench.js"],
   ["/assets/ruby-worker.js", "assets/ruby-worker.js"],
   ["/assets/studio.css", "assets/studio.css"],
   ["/data/labs.json", "data/labs.json"]
 ]);
-for (const [route, file] of preserved) {
+for (const [route,file] of preserved) {
   const expected = await readFile(path.join(ROOT, file));
-  const response = await fetch(BASE + route, {cache:"no-store"});
-  assert.equal(response.status, 200, "legacy route must respond 200: " + route);
-  const actual = Buffer.from(await response.arrayBuffer());
-  assert.equal(hash(actual), hash(expected), "production v0.4 bytes changed: " + route);
-  if(route === "/") {
-    const csp=response.headers.get("content-security-policy")||"";
-    assert(csp.includes("https://cdn.jsdelivr.net"), "legacy CSP must remain intact");
+  const response = await fetch(BASE+route,{cache:"no-store"});
+  assert.equal(response.status,200,"preserved legacy route "+route);
+  assert.equal(hash(Buffer.from(await response.arrayBuffer())),hash(expected),
+    "v0.4 bytes must be preserved: "+route);
+  if(file==="index.html"){
+    assert.match(response.headers.get("content-security-policy")||"",/cdn\.jsdelivr\.net/);
     assert.equal(response.headers.get("cache-control"),"public,max-age=300");
   }
 }
+const promoted=await fetch(BASE+"/",{cache:"no-store"});
+assert.equal(promoted.status,200);
+const promotedHtml=await promoted.text();
+assert.match(promotedHtml,/MINTAKA PADRÃO/);
+assert.match(promotedHtml,/data-testid="legacy-contingency"/);
+assert.match(promotedHtml,/data-testid="playground-run"/);
+assert.match(promotedHtml,/\/mintaka\/ui-adapter\.js/);
+const newCsp=promoted.headers.get("content-security-policy")||"";
+assert.match(newCsp,/worker-src 'self' blob:/);
+assert.doesNotMatch(newCsp,/cdn\.jsdelivr\.net/);
+const optin=await fetch(BASE+"/mintaka/");
+assert.equal(optin.status,200);
+assert.match(await optin.text(),/MINTAKA OPT-IN/);
 const manifestResponse = await fetch(BASE+"/runtime/releases.v1.json");
 assert.equal(manifestResponse.status,200);
 assert.match(manifestResponse.headers.get("cache-control"),/no-cache/);
@@ -58,4 +72,4 @@ console.log("OFFICIAL_WASM_TRANSPORT_ENCODING:",encoding.trim());
 const testPage=await fetch(BASE+"/runtime/acceptance/");
 assert.equal(testPage.status,200);
 assert.match(testPage.headers.get("content-security-policy"),/worker-src 'self' blob:/);
-console.log("OFFICIAL_ORION_SMOKE_OK: 7 legacy assets byte-exact, trusted first-party runtime manifest, loader and Wasm headers.");
+console.log("OFFICIAL_ORION_SMOKE_OK: Mintaka at root, 7 preserved legacy surfaces, 0-CDN CSP, verified first-party manifest, loader and Wasm headers.");

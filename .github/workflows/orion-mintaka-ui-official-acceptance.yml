@@ -1,12 +1,9 @@
-name: Orion Mintaka official opt-in UI acceptance
+name: Orion Mintaka official promoted root and opt-in UI acceptance
 on:
   push:
     branches: [main]
     paths:
-      - 'Ruby/Ruby-Orion/web/runtime/mintaka-ui/**'
-      - 'Ruby/Ruby-Orion/web/assets/runtime-coordinator.js'
-      - 'Ruby/Ruby-Orion/web/scripts/build-mintaka-facade.mjs'
-      - 'Ruby/Ruby-Orion/web/scripts/mintaka-ui-browser-e2e.mjs'
+      - 'Ruby/Ruby-Orion/web/runtime/promotion-state.json'
       - '.github/workflows/orion-mintaka-ui-official-acceptance.yml'
   workflow_dispatch:
 permissions:
@@ -34,7 +31,13 @@ jobs:
           node scripts/build-mintaka-facade.mjs
           node --test test/mintaka-facade.test.mjs
           node scripts/mintaka-official-smoke.mjs
-      - name: Drive real Playground and Test Bench on official opt-in route
+      - name: Drive real Playground and Test Bench on promoted default root
         env:
           ORION_UI_ORIGIN: https://orion.wolfpackworkshop.workers.dev
+          ORION_UI_PATH: /
+        run: npm run test:ui
+      - name: Retest independent /mintaka/ route
+        env:
+          ORION_UI_ORIGIN: https://orion.wolfpackworkshop.workers.dev
+          ORION_UI_PATH: /mintaka/
         run: npm run test:ui

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Build a Cloudflare Worker facade: old v0.4 execution path untouched; Mintaka
-// routes are additive and have independent CSP, caching and KV binding.
+// Build a Cloudflare Worker facade. Mintaka is the default UI while legacy
+// v0.4 remains a byte-exact /legacy/ contingency and ?engine=v0.4.0 override.
 import { readFile, writeFile, mkdir, copyFile } from "node:fs/promises";
 import path from "node:path";
 const root = path.resolve(import.meta.dirname, "..");
@@ -18,8 +18,8 @@ if (workerName !== expectedWorker || metadata.worker_js.sha256 !==
   throw Error("UNPINNED_RUNTIME_LOADER");
 const getText = file => readFile(path.join(root,file),"utf8");
 
-// Opt-in is an independent route. Never modify the existing / or /assets/*
-// responses: legacy Studio remains byte-identical to the v0.4 baseline.
+// Generate the new root and /mintaka/ views WITHOUT modifying old v0.4
+// HTML or any /assets/* response. The old page is served at /legacy/.
 const originalHtml = await getText("index.html");
 const previousMeta = /<meta http-equiv="Content-Security-Policy" content="[^"]+">/;
 const optinPolicy = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; " +
@@ -58,7 +58,26 @@ for (const [id,testid] of [
   replaceOptin('id="' + id + '"','id="' + id + '" data-testid="' + testid + '"');
 }
 
+const defaultEngine = process.env.ORION_DEFAULT_ENGINE || "mintaka-0.4.1";
+if (!["mintaka-0.4.1","legacy-0.4.0"].includes(defaultEngine)) {
+  throw Error("INVALID_DEFAULT_ENGINE");
+}
+const defaultHtml = optinHtml
+  .replace("MINTAKA v0.4.1 / OPT-IN FIRST-PARTY",
+    "MINTAKA v0.4.1 / STUDIO PADRÃO · FIRST-PARTY")
+  .replace("MINTAKA OPT-IN · <a href=\"/\">Voltar ao Studio estável v0.4.0</a>",
+    'MINTAKA PADRÃO · <a href="/legacy/" data-testid="legacy-contingency">Abrir Studio v0.4.0</a> · <a href="/mintaka/">Bancada Mintaka</a>')
+  .replace("<title>Ruby Orion Mintaka v0.4.1 | Opt-in Studio</title>",
+    "<title>Ruby Orion Studio v0.4.1 | Mintaka</title>");
+if (defaultHtml === optinHtml || !defaultHtml.includes("legacy-contingency")) {
+  throw Error("MINTAKA_DEFAULT_VIEW_NOT_GENERATED");
+}
+
 const items = {
+  "/": {type:"text/html; charset=utf-8",
+    body:defaultHtml, immutable:false, optin:true},
+  "/index.html": {type:"text/html; charset=utf-8",
+    body:defaultHtml, immutable:false, optin:true},
   "/mintaka/": {type:"text/html; charset=utf-8",
     body:optinHtml, immutable:false, optin:true},
   "/mintaka/ui-adapter.js": {type:"application/javascript; charset=utf-8",
@@ -80,13 +99,17 @@ const code = [
   "import legacy from './legacy.mjs';",
   "import {handleRuntimeRoute} from './runtime-route.mjs';",
   "const ASSETS = "+JSON.stringify(items)+";",
+  "const DEFAULT_ENGINE = "+JSON.stringify(defaultEngine)+";",
   "const MINTAKA_UI_CSP = "+JSON.stringify(optinPolicy)+";",
   "const ACCEPTANCE_CSP = \"default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'\";",
   "export default {",
   "  async fetch(request, env, ctx) {",
+  "    const url = new URL(request.url);",
+  "    const root = url.pathname === '/' || url.pathname === '/index.html';",
+  "    const selected = url.searchParams.get('engine');",
+  "    if (url.pathname === '/legacy/' || url.pathname === '/legacy' || (root && (selected === 'v0.4.0' || (selected !== 'mintaka-0.4.1' && DEFAULT_ENGINE === 'legacy-0.4.0')))) return legacy.fetch(new Request(new URL('/',url),request),env,ctx);",
   "    const runtime = await handleRuntimeRoute(request, env);",
   "    if (runtime) return runtime;",
-  "    const url = new URL(request.url);",
   "    const asset = Object.prototype.hasOwnProperty.call(ASSETS,url.pathname) ? ASSETS[url.pathname] : null;",
   "    if (!asset) return legacy.fetch(request,env,ctx);",
   "    const h = new Headers({'Content-Security-Policy':asset.optin ? MINTAKA_UI_CSP : ACCEPTANCE_CSP,'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Cross-Origin-Resource-Policy':'same-origin','Referrer-Policy':'no-referrer'});",
@@ -103,5 +126,5 @@ await writeFile(path.join(out,"main.mjs"),code);
 await writeFile(path.join(out,"legacy.mjs"),legacy);
 await copyFile(path.join(root,"runtime/cloudflare/runtime-route.mjs"),
   path.join(out,"runtime-route.mjs"));
-console.log("Mintaka facade built: old v0.4 Worker preserved in legacy.mjs;"+
-  " additive first-party runtime and opt-in UI routes, legacy preserved.");
+console.log("Mintaka facade built: default="+defaultEngine+"; v0.4 at /legacy/;"+
+  " pinned runtime and /mintaka/ opt-in remain available.");

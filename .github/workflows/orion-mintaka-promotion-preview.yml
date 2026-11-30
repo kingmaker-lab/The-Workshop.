@@ -1,0 +1,50 @@
+name: Orion Mintaka promotion preview gate
+on:
+  push:
+    branches: [feat/orion-mintaka-default-with-legacy-fallback]
+    paths:
+      - 'Ruby/Ruby-Orion/web/scripts/mintaka-official-smoke.mjs'
+      - 'Ruby/Ruby-Orion/web/scripts/mintaka-ui-browser-e2e.mjs'
+      - '.github/workflows/orion-mintaka-promotion-preview.yml'
+  pull_request:
+    paths:
+      - 'Ruby/Ruby-Orion/web/scripts/build-mintaka-facade.mjs'
+      - 'Ruby/Ruby-Orion/web/scripts/mintaka-ui-browser-e2e.mjs'
+      - '.github/workflows/orion-mintaka-promotion-preview.yml'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    defaults:
+      run:
+        working-directory: Ruby/Ruby-Orion/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build pinned facade and validate legacy/source
+        run: |
+          npm ci --no-audit --no-fund
+          ruby scripts/build-worker.rb
+          node scripts/build-mintaka-facade.mjs
+          node --test test/mintaka-facade.test.mjs
+      - name: Verify Cloudflare preview root, legacy, manifest and immutable artifact headers
+        env:
+          ORION_SMOKE_ORIGIN: https://orion-mintaka-promotion-preview.wolfpackworkshop.workers.dev
+        run: node scripts/mintaka-official-smoke.mjs
+      - name: Playwright full real UI acceptance on preview default root
+        env:
+          ORION_UI_ORIGIN: https://orion-mintaka-promotion-preview.wolfpackworkshop.workers.dev
+          ORION_UI_PATH: /
+        run: npm run test:ui
+      - name: Retain opt-in Mintaka route after switching default
+        env:
+          ORION_UI_ORIGIN: https://orion-mintaka-promotion-preview.wolfpackworkshop.workers.dev
+          ORION_UI_PATH: /mintaka/
+        run: npm run test:ui
