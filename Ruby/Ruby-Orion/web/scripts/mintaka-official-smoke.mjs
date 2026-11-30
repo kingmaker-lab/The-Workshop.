@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const BASE = "https://orion.wolfpackworkshop.workers.dev";
+const BASE = process.env.ORION_SMOKE_ORIGIN?.replace(/\/+$/, "") || "https://orion.wolfpackworkshop.workers.dev";
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 // Seven historical surfaces are preserved. The old root now lives at
 // /legacy/ and is also available via the explicit query override.
