@@ -12,6 +12,16 @@ const CSP = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; " +
 
 export default {
   async fetch(request, env) {
+    if (request.method === "GET" &&
+        new URL(request.url).pathname === "/runtime/storage-status.json") {
+      const status = await env.RUNTIME_KV.get(
+        "orion/v041/ruby-3.4/4b814fc9d13505ea5b4c1f3bd3a7cc7ccca137f551196b9b21f0a7caf9cc5878/status",
+        "json"
+      );
+      return Response.json({ready: status?.state === "verified", status: status || null}, {
+        headers: {"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}
+      });
+    }
     const runtime = await handleRuntimeRoute(request, env);
     if (runtime) return runtime;
     const pathname = new URL(request.url).pathname;
