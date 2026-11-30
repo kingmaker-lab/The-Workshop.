@@ -52,12 +52,12 @@ export class OrionExecutionFacade {
       this.record(output);
       return output;
     } catch (error) {
-      const code = signal?.aborted ? "USER_CANCELLED" : String(error?.message || error);
-      const integrity = /NO_TRUSTED_RUNTIME_AVAILABLE|INTEGRITY|HASH|QUARANTIN|UNTRUSTED|COMPILE/.test(code);
+      const failureCode = signal?.aborted ? "USER_CANCELLED" : String(error?.message || error);
+      const integrity = /NO_TRUSTED_RUNTIME_AVAILABLE|INTEGRITY|HASH|QUARANTIN|UNTRUSTED|COMPILE/.test(failureCode);
       const status = signal?.aborted ? "cancelled" : integrity ? "integrity_failure" : "runtime_unavailable";
       const failure = {
-        engine: ENGINE_MINTAKA, status, stdout: "", stderr: code.slice(0, 500),
-        durationMs: 0, requestId: "", faultCode: code.slice(0, 110),
+        engine: ENGINE_MINTAKA, status, stdout: "", stderr: failureCode.slice(0, 500),
+        durationMs: 0, requestId: "", faultCode: failureCode.slice(0, 110),
         truncated: false, runtimeVersion: "0.4.1"
       };
       this.record(failure);
