@@ -124,6 +124,20 @@ class OrionStudioTest < Minitest::Test
     assert_includes html, "/runtime/manifest.json"
   end
 
+  def test_mintaka_staging_is_not_silently_enabled
+    coordinator = File.read(File.join(ROOT, "assets/runtime-coordinator.js"))
+    execution_worker = File.read(File.join(ROOT, "assets/execution-worker.js"))
+    html = File.read(File.join(ROOT, "index.html"))
+    builder = File.read(File.join(ROOT, "scripts/build-worker.rb"))
+    assert_includes coordinator, 'orion-exec/1'
+    assert_includes coordinator, "WebAssembly.compile"
+    assert_includes coordinator, "loaderSha256: null"
+    assert_includes execution_worker, "DefaultRubyVM"
+    assert_includes execution_worker, "MAX_OUTPUT"
+    refute_includes html, "runtime-coordinator.js"
+    refute_includes builder, '"/assets/execution-worker.js"'
+  end
+
   def test_builder_has_assets_security_headers_and_method_guards
     builder = File.read(File.join(ROOT, "scripts/build-worker.rb"))
     assert_includes builder, "/assets/bench.js"
