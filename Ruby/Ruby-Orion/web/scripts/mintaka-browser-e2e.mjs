@@ -19,6 +19,9 @@ for (const number of ["004", "005", "006", "007", "008"]) {
   fixtures["/test/reference/" + number + ".rb"] =
     await readFile(path.join(root, "test/reference", number + ".rb"));
 }
+const referenceSolutions = Object.fromEntries(Object.entries(fixtures).map(([file, bytes]) =>
+  [path.basename(file, ".rb"), bytes.toString("utf8")]));
+const remoteOrigin = process.env.ORION_ACCEPTANCE_ORIGIN?.replace(/\/+$/, "") || "";
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 assert.equal(sha256(loader), metadata.worker_js.sha256, "worker hash must match pin");
 assert.equal(sha256(wasm), metadata.wasm.sha256, "Wasm hash must match pin");
@@ -89,8 +92,8 @@ const server = createServer((req, res) => {
   res.writeHead(200);
   res.end(req.method === "HEAD" ? undefined : resource[0]);
 });
-await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
-const origin = "http://127.0.0.1:" + server.address().port;
+if (!remoteOrigin) await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+const origin = remoteOrigin || ("http://127.0.0.1:" + server.address().port);
 
 let browser;
 try {
@@ -101,10 +104,12 @@ try {
   const network = [], errors = [];
   page.on("request", req => network.push(req.url()));
   page.on("pageerror", error => errors.push(String(error)));
-  await page.goto(origin, { waitUntil: "domcontentloaded" });
+  const opened = await page.goto(remoteOrigin ? origin + "/runtime/acceptance/" : origin,
+    { waitUntil: "domcontentloaded" });
+  assert.equal(opened.status(), 200, "first-party acceptance page");
   await page.waitForFunction(() => typeof window.newOrion === "function");
 
-  const results = await page.evaluate(async () => {
+  const results = await page.evaluate(async referenceSolutions => {
     const normal = value => String(value || "").replace(/\r\n/g, "\n");
     const main = window.newOrion();
     const runtime = await main.resolve();
@@ -123,7 +128,7 @@ try {
     let passedCases = 0, passedLabs = 0, starterLabs = 0;
     for (const lab of data.labs) {
       const source = Array.isArray(lab.tests)
-        ? await (await fetch("/test/reference/" + lab.id + ".rb")).text()
+        ? referenceSolutions[lab.id]
         : lab.code;
       const cases = Array.isArray(lab.tests)
         ? lab.tests : [{ name: "starter", input: "", expected: lab.expected }];
@@ -183,7 +188,20 @@ try {
       compiledModules: beforeTimeoutCompiles,
       quarantines: { wasm: wasmQuarantine, loader: loaderQuarantine }
     };
-  });
+  }, referenceSolutions);
+  if (remoteOrigin) {
+    const manifest = await page.request.get(origin + "/runtime/releases.v1.json");
+    assert.equal(manifest.status(), 200);
+    assert.match(manifest.headers()["cache-control"] || "", /no-cache/);
+    const response = await page.request.head(origin + "/runtime/ruby-3.4-0.4.1.4b814fc9d13505ea5b4c.wasm");
+    assert.equal(response.status(), 200);
+    assert.equal(response.headers()["content-type"], "application/wasm");
+    assert.equal(Number(response.headers()["content-length"]), 30635497);
+    assert.match(response.headers()["cache-control"] || "", /31536000.*immutable/);
+    const etag = response.headers()["etag"] || "";
+    assert(etag.includes("4b814fc9d13505ea"), "strong immutable ETag expected");
+    console.log("Cloudflare first-party runtime headers: verified");
+  }
   assert.equal(results.passedLabs, 8, "all 8 labs");
   assert.equal(results.suiteCases, 22, "all 22 intermediate cases");
   assert.equal(results.timeoutStatus, "timeout");
@@ -196,5 +214,5 @@ try {
   console.log("Network check:", network.length, "first-party requests, 0 external");
 } finally {
   if (browser) await browser.close();
-  await new Promise(resolve => server.close(resolve));
+  if (server.listening) await new Promise(resolve => server.close(resolve));
 }
