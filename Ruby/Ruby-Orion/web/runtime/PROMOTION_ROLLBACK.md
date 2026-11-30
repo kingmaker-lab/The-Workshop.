@@ -100,3 +100,28 @@ A sequência é **GitHub → CI de preview → deploy preview →
 regressão de preview → merge → deploy `orion` → acceptance oficial →
 registro de promoção**. O estado final só deve ser marcado como
 "promoted" quando os workflows oficiais terminarem verdes.
+
+## Storage hardening (candidate only, not deployed)
+
+- Before deploying the new modules, set the plain-text Worker variable
+  `RUNTIME_ARTIFACT_SOURCE=kv` explicitly alongside the existing `RUNTIME_KV`
+  binding. Missing or unrecognized values fail closed with 503/no-store.
+  Do not deploy the new module without this configuration.
+- R2 preview only: private bucket `ruby-orion-runtime`, binding `RUNTIME_R2`,
+  explicit `RUNTIME_ARTIFACT_SOURCE=r2`. Object key:
+  `orion/v041/ruby-3.4/4b814fc9d13505ea5b4c1f3bd3a7cc7ccca137f551196b9b21f0a7caf9cc5878/ruby-orion.wasm`,
+  Content-Type application/wasm. Reconstruct the approved artifact and verify
+  bytes and SHA-256 before upload and after readback. No public bucket access.
+- GET verifies the full digest before serving; HEAD checks existence and exact
+  size (KV requires reading both shards, R2 uses head). HEAD is not a fresh
+  digest verification. Neither provider silently falls back to the other.
+- The public URL, both manifests, and client pins remain unchanged.
+- Measure CPU, peak memory, initialization latency and concurrent cold reads
+  on real Workers before promotion: buffering and hashing the full artifact
+  has operational cost, particularly on KV. Test bypassing browser/edge cache
+  when proving the active provider. A 503 is an availability failure at the
+  client; bytes that fail its own integrity check quarantine that release.
+- Simulated bindings in CI do not establish actual R2 availability. Keep
+  production unchanged until real preview acceptance and a deliberate source
+  switch/rollback drill. Retain both KV shards for at least seven days after
+  production R2 promotion with zero storage rollbacks before any cleanup.
