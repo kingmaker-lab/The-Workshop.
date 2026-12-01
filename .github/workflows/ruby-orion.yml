@@ -47,7 +47,7 @@ jobs:
         run: gem build ruby-orion.gemspec
   web:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: Ruby/Ruby-Orion/web
@@ -79,7 +79,7 @@ jobs:
           npm run build:mintaka
           npm run verify:mintaka
           git diff --exit-code -- runtime/generated
-      - name: Cloudflare KV shard route and SHA-256 tests
+      - name: Cloudflare KV/R2 storage route and SHA-256 tests
         run: node --test test/cloudflare-runtime-route.test.mjs
       - name: Mintaka real Chromium / CRuby integration and regression
         timeout-minutes: 9
@@ -98,6 +98,18 @@ jobs:
       - name: Promoted Mintaka default root UI Chromium acceptance (local)
         timeout-minutes: 8
         env:
+          ORION_UI_PATH: /
+        run: npm run test:ui
+      - name: Mintaka opt-in UI Chromium acceptance (simulated R2)
+        timeout-minutes: 8
+        env:
+          ORION_TEST_STORAGE: r2
+          ORION_UI_PATH: /mintaka/
+        run: npm run test:ui
+      - name: Mintaka default root UI Chromium acceptance (simulated R2)
+        timeout-minutes: 8
+        env:
+          ORION_TEST_STORAGE: r2
           ORION_UI_PATH: /
         run: npm run test:ui
       - name: Verify operational rollback and restore release build

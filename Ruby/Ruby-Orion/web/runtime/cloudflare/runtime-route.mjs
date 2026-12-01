@@ -1,5 +1,5 @@
 /**
- * Ruby Orion Mintaka 0.4.1: first-party immutable Wasm facade from KV shards.
+ * Ruby Orion Mintaka 0.4.1: first-party immutable Wasm facade with explicit KV/R2 providers.
  * This module exposes GET/HEAD ONLY. KV values are populated by the separate
  * one-time scheduled importer, never through an unauthenticated HTTP route.
  *
@@ -16,6 +16,7 @@ const PART_SIZE = 16 * 1024 * 1024;
 const PREFIX = "orion/v041/ruby-3.4/" + WASM_SHA256;
 const STORAGE_KEYS = [PREFIX + "/part-0", PREFIX + "/part-1"];
 const STATUS_KEY = PREFIX + "/status";
+export const R2_OBJECT_KEY = PREFIX + "/ruby-orion.wasm";
 
 export const RELEASE_MANIFEST = Object.freeze({
   schema_version: 1,
@@ -49,8 +50,8 @@ function baseHeaders() {
   };
 }
 
-function unavailable(reason) {
-  return new Response(JSON.stringify({ code: "RUNTIME_STORAGE_NOT_READY", reason }), {
+function unavailable(reason, method) {
+  return new Response(method === "HEAD" ? null : JSON.stringify({ code: "RUNTIME_STORAGE_NOT_READY", reason }), {
     status: 503,
     headers: { ...baseHeaders(), "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store" }
@@ -75,15 +76,11 @@ export async function handleRuntimeRoute(request, env) {
         "ETag": '"orion-v041-manifest-1"'}
     });
   }
-  if (!env.RUNTIME_KV) return unavailable("KV_BINDING_MISSING");
-  const state = await env.RUNTIME_KV.get(STATUS_KEY, "json");
-  if (state?.state !== "verified" || state.sha256 !== WASM_SHA256 ||
-      state.bytes !== WASM_SIZE) {
-    return unavailable("IMPORT_PENDING");
-  }
+  const method = request.method;
   if (request.headers.has("Range")) {
-    return new Response("Range requests not supported", {
-      status: 416, headers: {...baseHeaders(), "Cache-Control": "no-store"}
+    return new Response(method === "HEAD" ? null : "Range requests not supported", {
+      status: 416, headers: {...baseHeaders(), "Cache-Control": "no-store",
+        "Content-Range": "bytes */" + WASM_SIZE}
     });
   }
   const headers = {
@@ -93,21 +90,54 @@ export async function handleRuntimeRoute(request, env) {
     "Cache-Control": "public, max-age=31536000, immutable",
     "ETag": '"sha256-' + WASM_SHA256 + '"'
   };
-  if (request.method === "HEAD") return new Response(null, {status:200,headers});
-  const [first, second] = await Promise.all([
-    env.RUNTIME_KV.get(STORAGE_KEYS[0], "arrayBuffer"),
-    env.RUNTIME_KV.get(STORAGE_KEYS[1], "arrayBuffer")
-  ]);
-  if (!first || !second || first.byteLength !== PART_SIZE ||
-      first.byteLength + second.byteLength !== WASM_SIZE) {
-    return unavailable("MISSING_OR_WRONG_SIZE_SHARD");
-  }
-  const stream = new ReadableStream({
-    start(controller) {
-      controller.enqueue(new Uint8Array(first));
-      controller.enqueue(new Uint8Array(second));
-      controller.close();
+  const source = env.RUNTIME_ARTIFACT_SOURCE;
+  if (source !== "kv" && source !== "r2")
+    return unavailable("INVALID_STORAGE_SOURCE", method);
+  try {
+    let bytes;
+    if (source === "kv") {
+      if (!env.RUNTIME_KV) return unavailable("KV_BINDING_MISSING", method);
+      const state = await env.RUNTIME_KV.get(STATUS_KEY, "json");
+      if (state?.state !== "verified" || state.sha256 !== WASM_SHA256 ||
+          state.bytes !== WASM_SIZE)
+        return unavailable("IMPORT_PENDING", method);
+      // KV has no HEAD operation: read both values to verify existence and sizes.
+      const [first, second] = await Promise.all(
+        STORAGE_KEYS.map(key => env.RUNTIME_KV.get(key, "arrayBuffer"))
+      );
+      if (!(first instanceof ArrayBuffer) || !(second instanceof ArrayBuffer) ||
+          first.byteLength !== PART_SIZE ||
+          second.byteLength !== WASM_SIZE - PART_SIZE)
+        return unavailable("MISSING_OR_WRONG_SIZE_SHARD", method);
+      if (method === "HEAD") return new Response(null, {status:200,headers});
+      bytes = new Uint8Array(WASM_SIZE);
+      bytes.set(new Uint8Array(first));
+      bytes.set(new Uint8Array(second), PART_SIZE);
+    } else {
+      if (!env.RUNTIME_R2) return unavailable("R2_BINDING_MISSING", method);
+      const object = method === "HEAD"
+        ? await env.RUNTIME_R2.head(R2_OBJECT_KEY)
+        : await env.RUNTIME_R2.get(R2_OBJECT_KEY);
+      if (!object || object.size !== WASM_SIZE ||
+          object.httpMetadata?.contentType !== "application/wasm")
+        return unavailable("R2_OBJECT_MISSING_OR_INVALID_METADATA", method);
+      if (method === "HEAD") return new Response(null, {status:200,headers});
+      bytes = new Uint8Array(await object.arrayBuffer());
     }
-  });
-  return new Response(stream, {status:200,headers});
+    if (bytes.byteLength !== WASM_SIZE)
+      return unavailable("ARTIFACT_SIZE_MISMATCH", method);
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    const hex = Array.from(new Uint8Array(digest),
+      byte => byte.toString(16).padStart(2, "0")).join("");
+    if (hex !== WASM_SHA256)
+      return unavailable("ARTIFACT_SHA256_MISMATCH", method);
+    // Do not start a 200 response before the full digest has been validated.
+    const stream = new ReadableStream({
+      start(controller) { controller.enqueue(bytes); controller.close(); }
+    });
+    return new Response(stream, {status:200,headers});
+  } catch {
+    // No exception detail, network fallback, or access to the other provider.
+    return unavailable("STORAGE_READ_FAILED", method);
+  }
 }

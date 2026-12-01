@@ -293,3 +293,28 @@ test("malformed manifest is rejected before any worker can execute", async () =>
   await assert.rejects(coordinator.resolve(), /MANIFEST_INVALID/);
   assert.equal(workers.length, 0);
 });
+
+test("invalid Wasm with no approved previous is quarantined before any compilation",async()=>{
+  for(const bad of [WASM_OTHER,WASM.subarray(0,4)]) {
+    const {coordinator,getCompiles,workers,calls}=setup({
+      override:{[CURRENT.channel.wasm.url]:bad}
+    });
+    await assert.rejects(coordinator.resolve(),/NO_TRUSTED_RUNTIME_AVAILABLE/);
+    assert.equal(coordinator.quarantine.size,1);
+    assert.equal(getCompiles(),0);
+    assert.equal(workers.length,0);
+    assert(!calls.includes(PREVIOUS.channel.wasm.url));
+  }
+});
+
+test("persistent edge 503 never compiles or falls back with null previous",async()=>{
+  const {coordinator,getCompiles,workers,calls}=setup({
+    fetchFailure:url=>url===CURRENT.channel.wasm.url
+      ?new Response("unavailable",{status:503,headers:{"Cache-Control":"no-store"}}):undefined
+  });
+  await assert.rejects(coordinator.resolve(),/NO_TRUSTED_RUNTIME_AVAILABLE/);
+  assert.equal(getCompiles(),0);
+  assert.equal(workers.length,0);
+  assert.equal(coordinator.quarantine.size,0,"storage availability is not proof of corruption");
+  assert(!calls.includes(PREVIOUS.channel.wasm.url));
+});
