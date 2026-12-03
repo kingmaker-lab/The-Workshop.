@@ -1,0 +1,60 @@
+{
+  "benchmark": {
+    "environment": {
+      "arch": "x86_64",
+      "cpu": "Intel(R) Celeron(R) N4020 CPU @ 1.10GHz",
+      "kernel": "6.12.118+deb13-amd64",
+      "logical_cpus_visible": 2,
+      "os": "Linux",
+      "python": "3.13.5"
+    },
+    "measurements": [
+      {
+        "process_cpu_median_ms": 5.7427,
+        "python_peak_forward_bytes": 40024,
+        "tokens": 8,
+        "wall_median_ms": 6.0051,
+        "wall_p95_ms": 6.9644
+      },
+      {
+        "process_cpu_median_ms": 11.7401,
+        "python_peak_forward_bytes": 79216,
+        "tokens": 16,
+        "wall_median_ms": 12.2496,
+        "wall_p95_ms": 13.4566
+      },
+      {
+        "process_cpu_median_ms": 25.8324,
+        "python_peak_forward_bytes": 154952,
+        "tokens": 32,
+        "wall_median_ms": 26.644,
+        "wall_p95_ms": 43.5367
+      },
+      {
+        "process_cpu_median_ms": 61.3551,
+        "python_peak_forward_bytes": 303176,
+        "tokens": 64,
+        "wall_median_ms": 68.2068,
+        "wall_p95_ms": 134.7578
+      }
+    ],
+    "settings": {
+      "python_peak_excludes_preconstructed_model": true,
+      "repeats_per_length": 21,
+      "trace_attention": false,
+      "warmup_per_length": 3
+    }
+  },
+  "causal_prefix_unchanged": true,
+  "experiment": "HEART_006",
+  "ff_width": 32,
+  "generates_text": false,
+  "heads_per_layer": 1,
+  "layers": 2,
+  "prefix_evidence_sha256": "2491b6a8a3bbcffd8221b27f9fcc849872e5174559506a5d89b1430af135b240",
+  "seed": 2301,
+  "trained": false,
+  "width": 16,
+  "measured_revision": "4bb4b89f88a471fc01bb89c7518099f3289542a4",
+  "session": "single physical-host run; no frequency or idle-load controls"
+}

@@ -171,7 +171,23 @@ python -m unittest discover -s tests -v
 python -m scripts.heart_experiments --db /tmp/heart005.db --tokenizer /tmp/heart005-tokens.json
 ```
 
-A próxima etapa prevista é **HEART_006 Transformer Decoder**, começando com
-residuals, normalização e camadas empilhadas; treinamento com backpropagation
-e inferência autoregressiva permanecem projetos separados.
+## HEART_006 — Decoder causal forward-only
 
+`heart.neural.CausalDecoder` empilha blocos **pre-norm**: atenção causal de
+uma cabeça com projeção de saída e conexão residual, seguida de LayerNorm,
+FFN/GELU e outra residual. A última LayerNorm devolve um vetor por posição.
+A codificação posicional entra uma vez; o PAD não influencia outros tokens
+e sua saída é zero. O rastreio das matrizes de atenção é opcional.
+
+O decoder usa biblioteca padrão, pesos não treinados e entradas sintéticas.
+Não tem cabeça de vocabulário, backpropagation, geração de texto ou integração
+com o roteador do assistente. Limites: 64 tokens, largura 32 e 4 blocos.
+
+```sh
+cd IA/Heart
+python -m unittest discover -s tests -v
+python -m scripts.heart_decoder --seed 2301
+python -m scripts.heart_decoder --seed 2301 --bench
+```
+
+[Protocolo e medições do HEART_006](docs/heart006/README.md).
