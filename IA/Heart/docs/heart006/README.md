@@ -30,6 +30,11 @@ tempo de importação. Nenhuma chamada de rede e nenhuma coleta de texto.
 
 - [Baseline na nuvem, Xeon 8573C](xeon-8573c-seed-2301.json): 8 a 64 tokens
   em uma única sessão. É uma linha de base, não uma comparação entre CPUs.
+- [Baseline no Celeron N4020 físico](n4020-seed-2301.json): 68,21 ms de
+  parede na mediana, p95 de 134,76 ms, 61,36 ms de CPU na mediana e
+  303.176 bytes de alocação Python em 64 tokens. Uma sessão, sem controle
+  de carga/frequência; não é bound de tempo real. A máquina executou a mesma
+  revisão em memória, sem instalar pacotes ou criar arquivos.
 - O hash de evidência cobre a saída sintética, não as medições. O determinismo
   exato foi testado dentro do mesmo ambiente; não se promete equivalência
   bit a bit entre versões de Python/arquiteturas.
