@@ -16,6 +16,7 @@
 | Projeto | Onde encontrar |
 | --- | --- |
 | ARES e WOLF-VM | [Servidor e experimentos HTTP](../ares/http-server/README.md) · [Máquina virtual experimental](../wolf-vm/README.md) |
+| ARES · Argonaut R2 (Centurião) | [Caderno de validação](../ares/research/exp013-r2/IMPORT.md) · [Método original](../ares/research/exp013-r2/README.md) | Aprovação funcional no escopo reproduzido; superioridade adaptativa em TCP não demonstrada |
 | ARGUS, HeartAI, RAVEN e WolfHunter | [ARGUS](../argus/README.md) · [HeartAI](../IA/Heart/README.md) · [RAVEN](../raven/README.md) · [WolfHunter](../WolfHunter/) |
 | Cerberus original | [Laboratório de arquitetura e ciclos anteriores](../Cerberus/README.md) |
 | Ouroboros original | [Pesquisa Low Level](../research/cryptography/ouroboros-low-level/README.md) · [Fontes EXP-004–014 na revisão de consolidação](https://github.com/kingmaker-lab/The-Workshop./tree/34f98b19429070ab817c79bfc205d087cb62d3dd/research/cryptography/ouroboros-low-level) |
