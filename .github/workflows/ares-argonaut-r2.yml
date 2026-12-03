@@ -1,0 +1,69 @@
+name: ARES Argonaut R2 reproducibility
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ares/research/exp013-r2/**'
+      - 'ares/research/exp013/**'
+      - 'ares/research/exp009/matrix.sh'
+      - '.github/workflows/ares-argonaut-r2.yml'
+  pull_request:
+    paths:
+      - 'ares/research/exp013-r2/**'
+      - 'ares/research/exp013/**'
+      - 'ares/research/exp009/matrix.sh'
+      - '.github/workflows/ares-argonaut-r2.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  reproducibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: ares/research/exp013-r2
+    steps:
+      - name: Check out experiment
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: GCC and Clang strict C17, source integrity and unit tests
+        run: |
+          set -euo pipefail
+          gcc --version
+          clang --version
+          make test
+          for cc in gcc clang; do
+            "$cc" -std=c17 -Wall -Wextra -Wpedantic -Werror -pthread -O2 \
+              test_controller.c argonaut.c janus.c -lm -o "audit-$cc"
+            "./audit-$cc"
+          done
+      - name: ASan, UBSan and LeakSanitizer
+        run: make sanitize
+      - name: Bounded synthetic and in-process loopback smoke
+        run: |
+          set -euo pipefail
+          python3 evaluate.py synthetic --quick
+          make $(printf 'engine-%s ' {2303..2321..2})
+          python3 evaluate.py live --quick
+      - name: ThreadSanitizer controller tests
+        run: |
+          set -euo pipefail
+          make r2-tsan
+          gcc -std=c17 -Wall -Wextra -Wpedantic -Werror -pthread -O1 -g \
+            -fsanitize=thread -fno-pie -no-pie test_controller.c argonaut.c janus.c -lm -o audit-tsan
+          export TSAN_OPTIONS=halt_on_error=1
+          for binary in r2-tsan audit-tsan; do
+            if "./$binary" test >tsan-ci.log 2>&1; then
+              cat tsan-ci.log
+            elif grep -q '^FATAL: ThreadSanitizer: unexpected memory mapping' tsan-ci.log; then
+              cat tsan-ci.log
+              setarch "$(uname -m)" -R "./$binary" test
+            else
+              cat tsan-ci.log
+              exit 1
+            fi
+          done

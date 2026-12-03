@@ -1,0 +1,7 @@
+/r2-gcc
+/r2-clang
+/r2-san
+/r2-tsan
+/engine-*
+/audit-*
+/__pycache__/
