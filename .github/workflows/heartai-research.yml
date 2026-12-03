@@ -34,3 +34,9 @@ jobs:
           python -m scripts.heart_experiments --db /tmp/heart-005-test.db --tokenizer /tmp/heart-005-tokenizer.json | tee /tmp/heart-005-smoke.log
           grep -q 'HEART_005:' /tmp/heart-005-smoke.log
           grep -q 'causal_mask_ok=True' /tmp/heart-005-smoke.log
+      - name: HEART_006 causal decoder smoke
+        run: |
+          python -m scripts.heart_decoder --seed 2301 > /tmp/heart-006-a.json
+          python -m scripts.heart_decoder --seed 2301 > /tmp/heart-006-b.json
+          cmp /tmp/heart-006-a.json /tmp/heart-006-b.json
+          python -c 'import json; assert json.load(open("/tmp/heart-006-a.json"))["causal_prefix_unchanged"]'

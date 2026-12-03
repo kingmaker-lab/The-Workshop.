@@ -60,6 +60,15 @@ class CausalAttention:
     def forward(self, token_ids: Sequence[int], embeddings: TokenEmbeddings,
                 *, add_positions: bool = True) -> AttentionResult:
         """Attend only to non-PAD tokens at positions <= the current query."""
+        ids, inputs, padding = self._prepare_inputs(token_ids, embeddings, add_positions)
+        vectors, weights = self._attend(inputs, padding, capture_weights=True)
+        assert weights is not None
+        return AttentionResult(ids, weights, vectors)
+
+    def _prepare_inputs(self, token_ids: Sequence[int], embeddings: TokenEmbeddings,
+                        add_positions: bool) -> tuple[tuple[int, ...],
+                            tuple[tuple[float, ...], ...], tuple[bool, ...]]:
+        """Shared, bounded token boundary. Positional encoding is added only here."""
         if not isinstance(embeddings, TokenEmbeddings):
             raise TypeError("embeddings must be a TokenEmbeddings instance")
         if embeddings.dimension != self.dimension:
@@ -80,29 +89,39 @@ class CausalAttention:
         for pos, vector in enumerate(vectors):
             encoding = self._position(pos) if add_positions else (0.0,) * self.dimension
             inputs.append(tuple(vector[d] + encoding[d] for d in range(self.dimension)))
+        return ids, tuple(inputs), tuple(token == BPETokenizer.PAD_ID for token in ids)
+
+    def _attend(self, inputs: Sequence[Sequence[float]], padding: Sequence[bool],
+                *, capture_weights: bool) -> tuple[tuple[tuple[float, ...], ...],
+                    tuple[tuple[float, ...], ...] | None]:
+        """Internal causal kernel for vectors already checked or built by the model."""
         q = [self._project(vector, self.query_weights) for vector in inputs]
         k = [self._project(vector, self.key_weights) for vector in inputs]
         v = [self._project(vector, self.value_weights) for vector in inputs]
         zero = (0.0,) * self.dimension
-        weights_rows: list[tuple[float, ...]] = []
+        weights_rows: list[tuple[float, ...]] | None = [] if capture_weights else None
         output_rows: list[tuple[float, ...]] = []
         scale = 1.0 / math.sqrt(self.dimension)
-        for pos, token_id in enumerate(ids):
-            if token_id == BPETokenizer.PAD_ID:
-                weights_rows.append((0.0,) * len(ids))
+        for pos, is_pad in enumerate(padding):
+            if is_pad:
+                if weights_rows is not None:
+                    weights_rows.append((0.0,) * len(inputs))
                 output_rows.append(zero)
                 continue
-            valid = [j for j in range(pos + 1) if ids[j] != BPETokenizer.PAD_ID]
-            # Current token is valid, so the mask always allows at least one key.
+            valid = [j for j in range(pos + 1) if not padding[j]]
+            # A non-PAD query always sees itself, so the denominator cannot be zero.
             logits = [sum(a * b for a, b in zip(q[pos], k[j])) * scale for j in valid]
             maximum = max(logits)
             exps = [math.exp(score - maximum) for score in logits]
             denominator = sum(exps)
-            row = [0.0] * len(ids)
-            for j, numerator in zip(valid, exps):
-                row[j] = numerator / denominator
-            weights_rows.append(tuple(row))
+            probabilities = tuple(numerator / denominator for numerator in exps)
+            if weights_rows is not None:
+                row = [0.0] * len(inputs)
+                for j, probability in zip(valid, probabilities):
+                    row[j] = probability
+                weights_rows.append(tuple(row))
             output_rows.append(tuple(
-                sum(row[j] * v[j][d] for j in valid) for d in range(self.dimension)
+                sum(probability * v[j][d] for j, probability in zip(valid, probabilities))
+                for d in range(self.dimension)
             ))
-        return AttentionResult(ids, tuple(weights_rows), tuple(output_rows))
+        return tuple(output_rows), None if weights_rows is None else tuple(weights_rows)

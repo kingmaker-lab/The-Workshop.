@@ -1,0 +1,58 @@
+{
+  "benchmark": {
+    "environment": {
+      "arch": "x86_64",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "kernel": "6.18.64",
+      "logical_cpus_visible": 9,
+      "os": "Linux",
+      "python": "3.12.16"
+    },
+    "measurements": [
+      {
+        "process_cpu_median_ms": 2.5266,
+        "python_peak_forward_bytes": 40024,
+        "tokens": 8,
+        "wall_median_ms": 2.5278,
+        "wall_p95_ms": 2.7883
+      },
+      {
+        "process_cpu_median_ms": 5.3537,
+        "python_peak_forward_bytes": 79216,
+        "tokens": 16,
+        "wall_median_ms": 5.3794,
+        "wall_p95_ms": 6.1165
+      },
+      {
+        "process_cpu_median_ms": 11.7817,
+        "python_peak_forward_bytes": 154952,
+        "tokens": 32,
+        "wall_median_ms": 11.7828,
+        "wall_p95_ms": 12.2973
+      },
+      {
+        "process_cpu_median_ms": 27.5409,
+        "python_peak_forward_bytes": 303176,
+        "tokens": 64,
+        "wall_median_ms": 27.5465,
+        "wall_p95_ms": 31.0357
+      }
+    ],
+    "settings": {
+      "python_peak_excludes_preconstructed_model": true,
+      "repeats_per_length": 21,
+      "trace_attention": false,
+      "warmup_per_length": 3
+    }
+  },
+  "causal_prefix_unchanged": true,
+  "experiment": "HEART_006",
+  "ff_width": 32,
+  "generates_text": false,
+  "heads_per_layer": 1,
+  "layers": 2,
+  "prefix_evidence_sha256": "2491b6a8a3bbcffd8221b27f9fcc849872e5174559506a5d89b1430af135b240",
+  "seed": 2301,
+  "trained": false,
+  "width": 16
+}
