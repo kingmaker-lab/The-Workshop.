@@ -146,15 +146,15 @@ Alguns dos projetos e experimentos atualmente presentes no Workshop:
 
 ## ARES
 
-Servidor HTTP/1.1 desenvolvido em **C** sobre sockets POSIX.
+Servidor HTTP/1.1 desenvolvido em **C** sobre sockets POSIX. As páginas antigas do ARES no Workshop Labs estão indisponíveis; a documentação versionada permanece nos links abaixo.
 
-**Experimento v0.1 — TCP Foundation:** [código, testes e documentação](ares/tcp-foundation/README.md) · [página no Workshop Labs](https://workshop-labs.pages.dev/projects/ares/tcp-foundation/). O laboratório TCP funciona somente em localhost; a implementação HTTP do diretório raiz permanece preservada e é um protótipo distinto.
+**Experimento v0.1 — TCP Foundation:** [código, testes e documentação](ares/tcp-foundation/README.md). O laboratório TCP funciona somente em localhost; a implementação HTTP do diretório raiz permanece preservada e é um protótipo distinto.
 
-**Experimento v0.2 — HTTP Parser:** [código, testes e documentação](ares/http-parser/README.md) · [página no Workshop Labs](https://workshop-labs.pages.dev/projects/ares/http-parser/). Parser de cabeçalhos HTTP/1.x em C17, com alimentação incremental, limites explícitos e validações; funciona offline, sem servidor de rede.
+**Experimento v0.2 — HTTP Parser:** [código, testes e documentação](ares/http-parser/README.md). Parser de cabeçalhos HTTP/1.x em C17, com alimentação incremental, limites explícitos e validações; funciona offline, sem servidor de rede.
 
-**Experimento v0.3 — Responses & Routing:** [código e testes E2E](ares/http-server/README.md) · [página no Workshop Labs](https://workshop-labs.pages.dev/projects/ares/responses-routing/). Agora há servidor C integrado: TCP → Parser v0.2 → roteador → resposta HTTP. Executa **apenas em 127.0.0.1**. `make run-ares` aponta para ele.
+**Experimento v0.3 — Responses & Routing:** [código e testes E2E](ares/http-server/README.md). Agora há servidor C integrado: TCP → Parser v0.2 → roteador → resposta HTTP. Executa **apenas em 127.0.0.1**. `make run-ares` aponta para ele.
 
-**Experimento v0.4 — Static Files:** [implementação, 33 testes e documentação](ares/http-server/README.md) · [página no Workshop Labs](https://workshop-labs.pages.dev/projects/ares/static-files/). Serving controlado de HTML/CSS/JSON/imagens a partir de public/, com openat/O_NOFOLLOW, validação de caminhos e MIME. **Continua somente em 127.0.0.1.**
+**Experimento v0.4 — Static Files:** [implementação, 33 testes e documentação](ares/http-server/README.md). Serving controlado de HTML/CSS/JSON/imagens a partir de public/, com openat/O_NOFOLLOW, validação de caminhos e MIME. **Continua somente em 127.0.0.1.**
 
 **Security Release Gate obrigatório:** [checklist permanente de segurança](docs/SECURITY_RELEASE_GATE.md). A cada implementação/deploy são exigidos testes do código, revisão dos headers e rotas do site, CI e registro de riscos. Execute `make check-security`.
 
@@ -174,7 +174,7 @@ Explora conceitos como:
 Máquina virtual experimental de bytecode em **C11**, com ISA própria, registradores, memória, pilha e ciclo Fetch–Decode–Execute; assembler e testes em Python. Primeiro protótipo v0.1 (17 testes locais aprovados).
 
 - [Módulo, distribuição do código e instruções](wolf-vm/README.md)
-- [Página técnica do WOLF-VM](https://workshop-labs.pages.dev/projects/wolf-vm/) (publicação Cloudflare separada da versão Git)
+- [Fonte da página técnica do WOLF-VM](web/ares-site/wolf-vm.html) (a publicação antiga no Workshop Labs está indisponível)
 - Escopo de segurança: CPU virtual isolada, sem execução de bytecode arbitrário no Cloudflare.
 
 ---
