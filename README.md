@@ -146,7 +146,7 @@ Alguns dos projetos e experimentos atualmente presentes no Workshop:
 
 ## ARES
 
-Servidor HTTP/1.1 desenvolvido em **C** sobre sockets POSIX. As páginas antigas do ARES no Workshop Labs estão indisponíveis; a documentação versionada permanece nos links abaixo.
+Servidor HTTP/1.1 desenvolvido em **C** sobre sockets POSIX. [Abra o ARES no Workshop Labs](https://workshop-labs.pages.dev/projects/ares/). O repositório mantém o código e as instruções de cada experimento.
 
 **Experimento v0.1 — TCP Foundation:** [código, testes e documentação](ares/tcp-foundation/README.md). O laboratório TCP funciona somente em localhost; a implementação HTTP do diretório raiz permanece preservada e é um protótipo distinto.
 
@@ -174,7 +174,7 @@ Explora conceitos como:
 Máquina virtual experimental de bytecode em **C11**, com ISA própria, registradores, memória, pilha e ciclo Fetch–Decode–Execute; assembler e testes em Python. Primeiro protótipo v0.1 (17 testes locais aprovados).
 
 - [Módulo, distribuição do código e instruções](wolf-vm/README.md)
-- [Fonte da página técnica do WOLF-VM](web/ares-site/wolf-vm.html) (a publicação antiga no Workshop Labs está indisponível)
+- [Página técnica do WOLF-VM no Workshop Labs](https://workshop-labs.pages.dev/projects/wolf-vm/) · [fonte da página](web/ares-site/wolf-vm.html)
 - Escopo de segurança: CPU virtual isolada, sem execução de bytecode arbitrário no Cloudflare.
 
 ---

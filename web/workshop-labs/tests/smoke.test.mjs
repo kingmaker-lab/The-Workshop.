@@ -6,12 +6,13 @@ const base = 'https://workshop-labs.pages.dev/';
 const fetchPage = (path = '/', method = 'GET') =>
   worker.fetch(new Request(new URL(path, base), { method }));
 
-test('homepage: five usable laboratory cards and accessible CERBERUS navigation', async () => {
+test('homepage: usable laboratory cards and accessible CERBERUS navigation', async () => {
   const response = await fetchPage();
   assert.equal(response.status, 200);
   const html = await response.text();
   const targets = [
-    'https://github.com/kingmaker-lab/The-Workshop./tree/main/ares',
+    '/projects/ares/',
+    '/projects/wolf-vm/',
     'https://wolfpack-crypto.pages.dev/',
     'https://wolfpack.wolfpackworkshop.workers.dev/',
     '/argus/',
@@ -23,7 +24,7 @@ test('homepage: five usable laboratory cards and accessible CERBERUS navigation'
   assert.ok(html.includes('LABORATÓRIO DE ARQUITETURA DE SOFTWARE'));
   assert.ok(html.includes('href="#cerberus-card"'));
   assert.ok(html.includes('href="/assets/labs.css"'));
-  assert.ok(!html.includes('href="https://workshop-labs.pages.dev/projects/ares/"'));
+  assert.ok(!html.includes('href="https://github.com/kingmaker-lab/The-Workshop./tree/main/ares"'));
   assert.ok(!/<script\b/i.test(html));
   assert.ok(!/<iframe\b/i.test(html));
   assert.ok(!/<style\b/i.test(html));
