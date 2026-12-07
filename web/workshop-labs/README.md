@@ -2,13 +2,20 @@
 
 Fonte versionada do portal [workshop-labs.pages.dev](https://workshop-labs.pages.dev/), implantado como **Cloudflare Pages Direct Upload** com Advanced Worker `_worker.js` e sem dependências de build.
 
+## Regra editorial da vitrine
+
+O Labs é o mostruário público dos projetos. Cada card principal abre uma página visual ou demonstração verificada, nunca um diretório do GitHub no lugar dela. A página do projeto resume o que ele faz, o que se pode explorar e os limites da demonstração. Código, documentação e evidências ficam como links secundários. Se uma página quebrar, repare a rota ou sinalize a indisponibilidade sem trocar o destino por um repositório.
+
+O teste `tests/showcase.test.mjs` protege os destinos principais dos cards. Antes de publicar, confira os destinos externos e valide as rotas internas e as demais bancadas na prévia.
+
 ## Páginas e destinos
 
-- `/`, `/index.html`: catálogo de cinco laboratórios.
+- `/`, `/index.html`: catálogo visual, projetos destacados e links para vitrines próprias do ecossistema.
 - `/argus/`: laboratório estático expandido do ARGUS com arquitetura, sinais, cenário reproduzível, formatos, quick start, segurança e roadmap.\n- `argus/index.html`: fonte editorial da página ARGUS; cópia embutida em `const ARGUS_HTML` no Worker; teste CI exige correspondência literal.\n- `/heartai/`: laboratório HeartAI com Byte-BPE, embeddings e mapa de atenção causal, totalmente no navegador; independente do ARGUS.
 - `/heartai/tokenizer.js`, `/heartai/embeddings.js`, `/heartai/attention.js`: três demonstradores locais, sem API e com CSP `connect-src 'none'`.
 - `/assets/labs.css`: folha de estilo de primeira parte.
-- ARES: link para o diretório de código ARES no repositório, evitando um caminho interno que retornava 404.
+- `/projects/ares/`: vitrine e diagramas do ARES; preserva os quatro estudos e sua navegação.
+- `/projects/wolf-vm/`: vitrine do WOLF-VM e visualizador didático fixo, sem executar bytecode do visitante.
 - Crypto Lab: portal Cloudflare Pages independente.
 - WolfPack OS: plataforma interativa independente.
 - CERBERUS: [portal de arquitetura de software](https://cerberus.wolfpackworkshop.workers.dev/), com estudos 01–03 e ADRs. **Não é um gateway de segurança nem controla os outros aplicativos.**
