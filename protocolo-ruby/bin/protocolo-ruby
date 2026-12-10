@@ -1,0 +1,27 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "json"
+require_relative "../lib/protocolo_ruby/triage"
+
+triage = ProtocoloRuby::Triage
+if ARGV == ["--version"]
+  puts "protocolo-ruby #{triage::VERSION}"
+elsif ARGV == ["--help"] || ARGV == ["-h"]
+  puts "Uso: ruby bin/protocolo-ruby [--] ARQUIVO"
+else
+  args = ARGV.dup
+  literal = args.first == "--"
+  args.shift if literal
+  if args.length != 1 || (!literal && args.first.start_with?("-"))
+    warn JSON.generate(error: "usage", usage: "ruby bin/protocolo-ruby [--] ARQUIVO")
+    exit 2
+  end
+
+  begin
+    puts JSON.pretty_generate(triage.inspect_file(args.first))
+  rescue ProtocoloRuby::Triage::InputError => e
+    warn JSON.generate(error: e.code)
+    exit 1
+  end
+end
