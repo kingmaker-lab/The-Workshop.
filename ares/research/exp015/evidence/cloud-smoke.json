@@ -1,0 +1,39 @@
+{
+  "profile": "cloud-smoke",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "kernel": "6.18.64",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "source_base": "81fa1987d88f778eed4efedd1bf1d156c3c506c2",
+  "thermal_reading": false,
+  "peak_c": null,
+  "minimum_ram_kib": 9352648,
+  "batches": 144,
+  "requests": 7296,
+  "fd_open": 3280,
+  "fd_close": 3280,
+  "switch_overhead_isolated": false,
+  "analysis": [
+    {
+      "seed": 2305,
+      "first_batch_net_ms": 0.096708,
+      "final_net_ms": 4.217243,
+      "status": "positive_to_end",
+      "first_sustained_batch": 10,
+      "per_batch_p99_median_us": {
+        "stay_epoll": 30954.849000000002,
+        "switch_pool": 30614.624
+      }
+    },
+    {
+      "seed": 2309,
+      "first_batch_net_ms": -1.686953,
+      "final_net_ms": -10.568506,
+      "status": "not_repaid",
+      "first_sustained_batch": null,
+      "per_batch_p99_median_us": {
+        "stay_epoll": 30849.7325,
+        "switch_pool": 30478.963
+      }
+    }
+  ]
+}
