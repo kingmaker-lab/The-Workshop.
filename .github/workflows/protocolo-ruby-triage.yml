@@ -23,7 +23,7 @@ jobs:
       run:
         working-directory: protocolo-ruby
     steps:
-      - uses: actions/checkout@de0fac2e4504dabe0009e67214ff5f5447ce83dd
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973
