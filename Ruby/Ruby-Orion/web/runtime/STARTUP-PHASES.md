@@ -28,3 +28,23 @@ Cada par começa em um contexto de navegador novo. O medidor clica no Playground
 - `*_fetch_body`: inclui obter a resposta e agregar seus bytes; os dois downloads podem se sobrepor. Não somar fases como se fossem exclusivas. `wasm_resources` registra também os campos de transferência da Resource Timing, sem deduzir latência de armazenamento.
 
 Ausência de fase na repetição é registrada como dado ausente (não zero). A sonda opera só no objeto do teste, sem trocar a implementação dos cálculos ou os bytes executados. Valida em cada amostra a versão 0.4.1, um módulo em cache, isolamento de startup (workers distintos por finalidade), saída Ruby e ausência de requisições HTTP externas. O próximo comparativo de desempenho no N4020 deve usar a mesma revisão e condições do relatório anterior; com piloto local não se autoriza migração para R2.
+
+## Resultado do piloto (10/12/2026)
+
+Chromium Headless Shell 143.0.7499.0, Linux x64/cloud com kernel 6.18.64, página principal Mintaka, KV simulado em loopback. O carregador reproduzido tem SHA-256 `342f9f2773f6b8b955a547e6184811a19fb225b59b679cff35c93aea4a1a7932` e o Wasm de 30.635.497 bytes bateu com o pin oficial. São **9 amostras** em três trios; os [registros JSONL](STARTUP-PHASES-CHROMIUM-143.jsonl) preservam os tempos, o tipo de entrega e os bytes de transferência. Não foi o N4020, nem uma amostra de produção.
+
+| Medianas (ms) | Contexto frio | Recarga no mesmo contexto | Repetição na mesma página |
+| --- | ---: | ---: | ---: |
+| SHA-256 Wasm | 270,6 | 282,6 | — |
+| SHA-256 carregador | 1,0 | 1,0 | — |
+| WebAssembly.compile | 19,9 | 19,6 | — |
+| Smoke: INIT → SMOKE_OK | 460,4 | 395,1 | — |
+| Execução: INIT → READY | 112,3 | 129,9 | 105,0 |
+| RUN → RESULT | 12,9 | 13,2 | 11,9 |
+| Clique → primeira saída no DOM | 959,2 | 1.015,0 | 117,4 |
+
+O Wasm foi transferido nas três recargas do teste local. **Recarga no mesmo contexto não foi cache HTTP quente nesse piloto**, embora seja página nova dentro do contexto anterior. O medidor confirma a transferência registrada na Resource Timing; no benchmark histórico do N4020, o Chrome registrou zero bytes na recarga. Não comparar as duas condições como equivalentes. A repetição na mesma página descontou download, hashes, compilação e smoke, mas o Worker de execução permaneceu descartável; nenhuma redução de verificação ou mudança de isolamento é proposta.
+
+`node --check`, builds Mintaka próprios e **31/31 testes** do coordenador e das fachadas passaram. Para o piloto, a etapa que gera somente o módulo legado foi reconstruída a partir dos mesmos arquivos de origem porque a nuvem não tinha Ruby nativo; loader, pins, primeira página e rotas Mintaka vieram dos scripts de build do repositório. O teste real não executou código de usuários, só o marcador Ruby fixo.
+
+**Decisão:** manter KV. No piloto, o envelope do smoke e a verificação do Wasm consumiram mais tempo que a chamada de compilação. Repetir a sonda no N4020 antes de priorizar otimizações; não tratar o envelope como custo isolado da VM nem encurtar verificação ou isolamento com base neste recorte.
