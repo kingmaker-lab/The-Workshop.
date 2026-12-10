@@ -21,6 +21,19 @@ AMD EPYC 9V45, Linux 6.18.64, GCC 14.2, sensor térmico de pacote não exposto p
 
 O sinal foi inconsistente. Os artefatos são [CSV por lote](evidence/cloud-smoke.csv) e [resumo JSON](evidence/cloud-smoke.json). Esta evidência não promove o adaptativo nem mede ganho em produção.
 
+## Ensaio no Celeron N4020 · 10/12/2026
+
+O [runner fixado](https://github.com/kingmaker-lab/The-Workshop./blob/a63861e3f5c66750b1d8555780bd0a7103a8dcce/ares/research/exp015/run-exp015.py) verificou os seis blobs do motor, compilou com GCC 14.2 e concluiu no Debian 13 (kernel 6.12.118). Foram **144 lotes em loopback, 7.296 respostas HTTP verificadas e 3.280/3.280 descritores de rede**. Pico térmico amostrado de **74 °C**, abaixo do corte de 82 °C. RAM disponível mínima: 902.768 KiB. O piloto de nuvem permanece separado.
+
+| Seed | Saldo no primeiro lote após a fronteira | Saldo acumulado em 16 lotes | Retorno sustentado |
+| --- | ---: | ---: | --- |
+| 2305 | −0,959 ms | −67,499 ms | não se pagou |
+| 2309 | −22,967 ms | −64,544 ms | não se pagou |
+
+O saldo é tempo de permanecer em epoll menos tempo de trocar para pool. Nenhum prefixo após a mudança ficou positivo nessas duas seeds. Evidência: [CSV por lote](evidence/n4020-20261210.csv) e [resumo JSON](evidence/n4020-20261210.json). Recontagem independente confirmou integridade, duas marcas de troca e os saldos acumulados.
+
+**Decisão:** manter o fixo como padrão neste recorte e não promover previsão a partir deste resultado. É o custo líquido da escolha entre lotes nesta transição, não o sobrecusto isolado da troca nem prova sobre migração de conexões. Os demais gates históricos continuam explicitamente sem execução aqui.
+
 ## O que veio do Cassandra (EXP-014)
 
 Cassandra segue histórico e congelado; foi proposta científica, não suíte executável em espera. Seu antecedente [Argonaut R2](https://github.com/kingmaker-lab/The-Workshop./blob/81fa1987d88f778eed4efedd1bf1d156c3c506c2/ares/research/exp013-r2/README.md) documenta o estado e a validação TCP ampliada ainda pendente. A [decomposição de 10/12](https://github.com/kingmaker-lab/The-Workshop./blob/cb24add52a1ceb9471d9d39ab516a343b2b5b44f/ares/research/exp013-r2/results/cost-decomposition-20261210/README.md) e o [plano aprovado do recorte](https://github.com/kingmaker-lab/The-Workshop./blob/b7e50c0a9a917fcf8486ec9d481b26ba7e4b3d44/ares/research/exp013-r2/results/cost-decomposition-20261210/PROXIMA-RODADA.md) fixam a prioridade desta rodada.
@@ -35,7 +48,7 @@ Cassandra segue histórico e congelado; foi proposta científica, não suíte ex
 | Adaptive Horizon | Estimar janela de previsão escolhida causalmente e seu custo. | Não executado; 16 lotes são o limite de observação, não horizonte escolhido por algoritmo. |
 | Predictive Regret | Comparar antecipação, reação e referência fixa fora do laço de decisão. | Parcialmente fundamentado; temos contraste forçado contra fixo, sem arrependimento preditivo. |
 
-**Gate de promoção:** antes de adicionar previsão, confirmar se a transição se paga no N4020 com a mesma carga, integridade e p99 de lote, sem piora relevante. Sem saldo sustentado consistente, não promover. Confirmação positiva apenas autoriza aprofundar uma pergunta, não declarar superioridade nem reabrir os demais gates automaticamente.
+**Gate de promoção:** a transição foi testada no N4020 e não se pagou em nenhuma das duas seeds, para esta carga. Sem saldo sustentado consistente, não promover. Confirmação positiva apenas autoriza aprofundar uma pergunta, não declarar superioridade nem reabrir os demais gates automaticamente.
 
 ## Reproduzir
 
