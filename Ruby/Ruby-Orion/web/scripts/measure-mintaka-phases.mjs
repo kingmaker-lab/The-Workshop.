@@ -150,7 +150,7 @@ try {
         if (["http:","https:"].includes(url.protocol) && url.origin!==origin) external.push(url.origin);
       });
       let index=0;
-      for(const mode of ["cold","warm_reload","same_page_repeat"]){
+      for(const mode of ["cold","reload_same_context","same_page_repeat"]){
         if(mode!=="same_page_repeat"){
           const response=await page.goto(origin+path,{waitUntil:"load"});
           assert.equal(response.status(),200);
