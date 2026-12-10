@@ -19,6 +19,8 @@ No C4 físico, controle e carga inicial somaram 0,827 ms, e o FULL **não mudou 
 
 ## Próxima evidência necessária
 
+O [plano da próxima rodada](PROXIMA-RODADA.md) fixa a comparação antes da coleta e limita a bancada ao custo da troca.
+
 Não há migração de conexão ativa no R2: a política só escolhe o motor em uma fronteira de lote. Para uma sondagem física curta de C3, fixar epoll antes de rodar, repetir as mesmas janelas com ordem aleatória e comparar com uma sequência fixa. Preservar por janela: regime de teste, braço anterior/atual, mudança observada, decisão, observação, transferência, custo e p99 do lote; registrar carga de priors separadamente. Separar também o wall time dos subprocessos, sem confundi-lo com custo de migração. Comparar o ganho acumulado após a troca, descontando o custo incremental medido em contrastes troca versus permanência; sem esse contraste, registrar “ponto de equilíbrio não medido”. A sondagem teria caráter exploratório, sem publicação de superioridade. Se não houver troca, registrar precisamente essa limitação.
 
 A tentativa de sondagem física de 10/12 não iniciou por proteção do ambiente; uma leitura separada registrou 82 °C antes de qualquer carga de benchmark. Nenhum resultado novo foi imputado.
