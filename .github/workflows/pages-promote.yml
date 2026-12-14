@@ -26,6 +26,10 @@ permissions:
   contents: read
   actions: read
 
+concurrency:
+  group: pages-promote-${{ inputs.app }}
+  cancel-in-progress: false
+
 jobs:
   promote:
     runs-on: ubuntu-latest
@@ -35,6 +39,16 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check Pages deployment credentials
+        run: |
+          set -euo pipefail
+          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            echo "::error::Configure CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID for this workflow."
+            exit 1
+          fi
       - name: Download exact immutable artifact
         env:
           GH_TOKEN: ${{ github.token }}
@@ -81,10 +95,8 @@ jobs:
           SHA: ${{ inputs.commit_sha }}
         run: |
           set -euo pipefail
-          test -n "$CLOUDFLARE_API_TOKEN"
-          test -n "$CLOUDFLARE_ACCOUNT_ID"
           BRANCH="release-${SHA:0:10}"
-          npx wrangler@4 pages deploy release-download/deploy --project-name="$PROJECT" --branch="$BRANCH" --commit-hash="$SHA" --commit-message="immutable preview $SHA" | tee /tmp/pages-preview.log
+          npx --yes wrangler@4.173.1 pages deploy release-download/deploy --project-name="$PROJECT" --branch="$BRANCH" --commit-hash="$SHA" --commit-message="immutable preview $SHA" | tee /tmp/pages-preview.log
           URL=$(grep -Eo 'https://[A-Za-z0-9._-]+\.pages\.dev' /tmp/pages-preview.log | tail -1)
           test -n "$URL"
           echo "url=$URL" >> "$GITHUB_OUTPUT"
@@ -94,10 +106,12 @@ jobs:
           APP: ${{ inputs.app }}
         run: |
           set -euo pipefail
-          curl --retry 3 --retry-delay 2 --connect-timeout 8 --max-time 30 -fsS "$URL/" -o /tmp/home.html
+          if [[ "$APP" != "workshop-labs" ]]; then
+            curl --retry 3 --retry-delay 2 --connect-timeout 8 --max-time 30 -fsS "${URL%/}/" -o /tmp/home.html
+          fi
           case "$APP" in
             workshop-news) grep -qi "Workshop News" /tmp/home.html ;;
-            workshop-labs) grep -qi "Workshop Labs" /tmp/home.html ;;
+            workshop-labs) node scripts/workshop-labs-release-smoke.mjs "$URL" release-download ;;
             wolfpack-crypto) grep -qi "WolfPack Crypto Lab" /tmp/home.html ;;
           esac
       - name: Promote same artifact to production
@@ -107,7 +121,7 @@ jobs:
           SHA: ${{ inputs.commit_sha }}
         run: |
           set -euo pipefail
-          npx wrangler@4 pages deploy release-download/deploy --project-name="$PROJECT" --branch=main --commit-hash="$SHA" --commit-message="immutable production $SHA"
+          npx --yes wrangler@4.173.1 pages deploy release-download/deploy --project-name="$PROJECT" --branch=main --commit-hash="$SHA" --commit-message="immutable production $SHA"
       - name: Production smoke
         if: ${{ inputs.promote_production }}
         env:
@@ -115,10 +129,12 @@ jobs:
           APP: ${{ inputs.app }}
         run: |
           set -euo pipefail
-          curl --retry 3 --retry-delay 2 --connect-timeout 8 --max-time 30 -fsS "$URL/" -o /tmp/home.html
+          if [[ "$APP" != "workshop-labs" ]]; then
+            curl --retry 3 --retry-delay 2 --connect-timeout 8 --max-time 30 -fsS "${URL%/}/" -o /tmp/home.html
+          fi
           case "$APP" in
             workshop-news) grep -qi "Workshop News" /tmp/home.html ;;
-            workshop-labs) grep -qi "Workshop Labs" /tmp/home.html ;;
+            workshop-labs) node scripts/workshop-labs-release-smoke.mjs "$URL" release-download ;;
             wolfpack-crypto) grep -qi "WolfPack Crypto Lab" /tmp/home.html ;;
           esac
       - name: Record release evidence

@@ -8,6 +8,8 @@ on:
       - "web/workshop-labs/**"
       - "sites/wolfpack-crypto/**"
       - "scripts/pages-release.mjs"
+      - "scripts/workshop-labs-release-smoke.mjs"
+      - ".github/workflows/pages-promote.yml"
       - ".github/workflows/pages-artifact-gate.yml"
   pull_request:
     paths:
@@ -15,6 +17,8 @@ on:
       - "web/workshop-labs/**"
       - "sites/wolfpack-crypto/**"
       - "scripts/pages-release.mjs"
+      - "scripts/workshop-labs-release-smoke.mjs"
+      - ".github/workflows/pages-promote.yml"
       - ".github/workflows/pages-artifact-gate.yml"
   workflow_dispatch:
 
