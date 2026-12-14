@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Resultados sintéticos de paridade temporal, calibração sob mudança de ruído e uso de memória do NEXUS-06 em CPU.">
+<link rel="canonical" href="https://workshop-labs.pages.dev/nexus/resultados/">
+<link rel="stylesheet" href="/assets/labs.css">
+<link rel="stylesheet" href="/nexus/exp009/report.css">
+<title>Paridade, calibração e custo em CPU | NEXUS-06</title>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header><div class="wrap"><a class="brand" href="/nexus/">NEXUS-06<small>WORKSHOP LABS</small></a>
+<nav aria-label="Pesquisa"><a href="/nexus/">Visão geral</a><a href="#exp010">EXP-010</a><a href="#exp011">EXP-011</a><a href="#cpu">CPU</a></nav></div></header>
+<main id="conteudo">
+<section class="hero"><div class="wrap"><div class="kicker">THE ARSENAL / NEXUS-06</div>
+<h1>Paridade, calibração e custo em CPU</h1>
+<p class="intro">Resultados locais de 14/12/2026 no Celeron N4020. Os ensaios usam sinais sintéticos e relatam comportamento sob condições controladas.</p></div></section>
+<section class="section" id="exp010"><div class="wrap">
+<h2>EXP-010 · Paridade temporal</h2>
+<p>A variável-alvo combina dois sinais binários do passado. No atraso 24 e na janela 24, a regressão quadrática atingiu F1 0,9568. A diferença pareada para a regressão linear foi 0,9334, com intervalo bootstrap de 95% de 0,9211 a 0,9456. Acrescentar o estado da GRU à regressão quadrática produziu um ΔF1 de 0,0003, com intervalo de −0,0028 a 0,0033.</p>
+<div class="report-table-scroll"><table class="report-table"><caption>F1 médio do EXP-010 em 12 execuções pareadas por célula</caption><thead><tr><th scope="col">Cenário e janela</th><th scope="col">Ridge linear</th><th scope="col">Ridge quadrática</th><th scope="col">Elman</th><th scope="col">GRU</th><th scope="col">GRU + atrasos</th><th scope="col">Oráculo</th></tr></thead><tbody>
+<tr><th scope="row">Paridade curta · janela 6</th><td>0,0359</td><td>0,9449</td><td>0,0128</td><td>0,0305</td><td>0,9376</td><td>0,9447</td></tr>
+<tr><th scope="row">Paridade curta · janela 24</th><td>0,0407</td><td>0,9476</td><td>0,0176</td><td>0,0312</td><td>0,9484</td><td>0,9447</td></tr>
+<tr><th scope="row">Paridade longa · janela 6</th><td>0,0192</td><td>0,0110</td><td>0,0183</td><td>0,0284</td><td>0,0193</td><td>0,9470</td></tr>
+<tr><th scope="row">Paridade longa · janela 24</th><td>0,0234</td><td>0,9568</td><td>0,0185</td><td>0,0219</td><td>0,9571</td><td>0,9470</td></tr>
+<tr><th scope="row">Paridade longa com ruído · janela 6</th><td>0,0945</td><td>0,0723</td><td>0,0802</td><td>0,0940</td><td>0,0628</td><td>0,4133</td></tr>
+<tr><th scope="row">Paridade longa com ruído · janela 24</th><td>0,0652</td><td>0,4791</td><td>0,0800</td><td>0,1008</td><td>0,4852</td><td>0,4133</td></tr>
+</tbody></table></div>
+<p>Com ruído elevado, a taxa de falsos positivos da regressão quadrática na janela 24 subiu de 0,95% para 23,06% com o limiar original. <a href="https://github.com/kingmaker-lab/The-Arsenal-/blob/cf0f145/packages/neural-core/experiments/README_EXP010.md" rel="noopener noreferrer">Protocolo e reprodução ↗</a></p>
+</div></section>
+<section class="section" id="exp011"><div class="wrap">
+<h2>EXP-011 · Calibração sob mudança de ruído</h2>
+<p>O ajuste por contexto usa as 24 observações anteriores de uma variável auxiliar para estimar o ruído. No degrau, reduziu os falsos positivos de 24,56% para 1,02%, com recall médio de 100%. Uma réplica com outras 24 sementes observou redução de 24,22% para 1,06%, com recall de 99,90%.</p>
+<div class="report-table-scroll"><table class="report-table"><caption>Taxa de falsos positivos por política e recall do ajuste por contexto na segunda metade do teste</caption><thead><tr><th scope="col">Cenário</th><th scope="col">Nominal</th><th scope="col">Agrupado</th><th scope="col">Mais conservador</th><th scope="col">Contexto</th><th scope="col">Recall do contexto</th></tr></thead><tbody>
+<tr><th scope="row">Nominal</th><td>1,27%</td><td>0,00%</td><td>0,00%</td><td>1,58%</td><td>100,00%</td></tr>
+<tr><th scope="row">Degrau</th><td>24,56%</td><td>2,97%</td><td>1,28%</td><td>1,02%</td><td>100,00%</td></tr>
+<tr><th scope="row">Rampa</th><td>24,42%</td><td>3,33%</td><td>1,49%</td><td>0,77%</td><td>99,68%</td></tr>
+<tr><th scope="row">Acima da faixa</th><td>40,06%</td><td>10,82%</td><td>6,59%</td><td>0,62%</td><td>93,52%</td></tr>
+<tr><th scope="row">Referência desacoplada</th><td>24,56%</td><td>2,97%</td><td>1,28%</td><td>24,81%</td><td>100,00%</td></tr>
+</tbody></table></div>
+<p>Nos primeiros 24 alvos após o degrau, o ajuste por contexto registrou 5,49% de falsos positivos. Com a referência desacoplada, registrou 24,81% na segunda metade. Acima da faixa de calibração, o recall do ajuste por contexto caiu para 93,52%. <a href="https://github.com/kingmaker-lab/The-Arsenal-/blob/ac3aebd/packages/neural-core/experiments/README_EXP011.md" rel="noopener noreferrer">Controles, métricas e reprodução ↗</a></p>
+</div></section>
+<section class="section" id="cpu"><div class="wrap"><h2>Custo de inferência no Celeron N4020</h2>
+<p>As janelas usam a matriz de entrada por referência. A análise usa o estado corrente e dispensa o histórico de gradientes. O SHA-256 dos relatórios sintéticos coincidiu entre as versões para cada arquitetura.</p>
+<div class="report-table-scroll"><table class="report-table"><caption>Medianas de cinco processos por versão e arquitetura em 8.000 linhas sintéticas</caption><thead><tr><th scope="col">Modelo</th><th scope="col">CPU antes</th><th scope="col">CPU depois</th><th scope="col">Pico antes</th><th scope="col">Pico depois</th></tr></thead><tbody>
+<tr><th scope="row">Elman</th><td>0,936 s</td><td>0,822 s</td><td>115,3 MiB</td><td>61,9 MiB</td></tr>
+<tr><th scope="row">GRU</th><td>2,339 s</td><td>2,190 s</td><td>255,2 MiB</td><td>66,4 MiB</td></tr>
+</tbody></table></div>
+<p><a href="https://github.com/kingmaker-lab/The-Arsenal-/blob/6fd2fe7/packages/neural-core/experiments/README_RECURRENT_INFERENCE.md" rel="noopener noreferrer">Perfil e comando de reprodução ↗</a></p></div></section>
+</main>
+<footer><div class="wrap">THE WORKSHOP × THE ARSENAL · NEXUS-06 · Pesquisa sintética</div></footer>
+</body></html>

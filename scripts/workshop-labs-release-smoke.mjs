@@ -5,6 +5,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 
 const productionHost = 'workshop-labs.pages.dev';
 const routes = ['/', '/nexus/', '/nexus/exp009/', '/nexus/exp009/report.css'];
+const extendedResults = '/nexus/resultados/';
 
 export async function verifyWorkshopLabs(base, artifact, fetcher = fetch) {
  const origin = new URL(base);
@@ -18,7 +19,8 @@ export async function verifyWorkshopLabs(base, artifact, fetcher = fetch) {
   throw new Error('Expected the Workshop Labs release manifest for a commit');
  }
  const {default: worker} = await import(pathToFileURL(resolve(root, 'deploy/_worker.js')));
- for (const route of routes) {
+ const hasResults = (await worker.fetch(new Request(new URL(extendedResults, origin)))).status === 200;
+ for (const route of hasResults ? [...routes, extendedResults] : routes) {
   const url = new URL(route, origin);
   url.searchParams.set('release', manifest.commit);
   const expected = await worker.fetch(new Request(url));
