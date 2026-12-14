@@ -15,6 +15,9 @@ test('NEXUS results route serves measured evidence from its mirrored HTML', asyn
  assert.match(mirror, /0,9568/);
  assert.match(mirror, /24,56% para 1,02%/);
  assert.match(mirror, /255,2 MiB/);
+ assert.match(mirror, /id="exp012"/);
+ assert.match(mirror, /−0,0126 \[−0,0265, 0,0031\]/);
+ assert.match(mirror, /releases\/tag\/nexus06-research-2026-12-14/);
  assert.doesNotMatch(mirror, /<(?:script|iframe|form)\b/i);
  assert.match(page.headers.get('content-security-policy'), /script-src 'none'/);
  assert.match(page.headers.get('content-security-policy'), /connect-src 'none'/);

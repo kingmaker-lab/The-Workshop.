@@ -13,7 +13,7 @@
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <header><div class="wrap"><a class="brand" href="/nexus/">NEXUS-06<small>WORKSHOP LABS</small></a>
-<nav aria-label="Pesquisa"><a href="/nexus/">Visão geral</a><a href="#exp010">EXP-010</a><a href="#exp011">EXP-011</a><a href="#cpu">CPU</a></nav></div></header>
+<nav aria-label="Pesquisa"><a href="/nexus/">Visão geral</a><a href="#exp010">EXP-010</a><a href="#exp011">EXP-011</a><a href="#cpu">CPU</a><a href="#exp012">EXP-012</a></nav></div></header>
 <main id="conteudo">
 <section class="hero"><div class="wrap"><div class="kicker">THE ARSENAL / NEXUS-06</div>
 <h1>Paridade, calibração e custo em CPU</h1>
@@ -50,6 +50,20 @@
 <tr><th scope="row">GRU</th><td>2,339 s</td><td>2,190 s</td><td>255,2 MiB</td><td>66,4 MiB</td></tr>
 </tbody></table></div>
 <p><a href="https://github.com/kingmaker-lab/The-Arsenal-/blob/6fd2fe7/packages/neural-core/experiments/README_RECURRENT_INFERENCE.md" rel="noopener noreferrer">Perfil e comando de reprodução ↗</a></p></div></section>
+<section class="section" id="exp012"><div class="wrap">
+<h2>EXP-012 · Objetivo de treino e memória</h2>
+<p>Comparamos a previsão de oito variáveis com uma perda focada na variável-alvo, pareando arquitetura, inicialização e minibatches. Foram 16 execuções por cenário e até 60 épocas no Celeron N4020.</p>
+<div class="report-table-scroll"><table class="report-table">
+<caption>F1 médio com janela 24 em 16 execuções por cenário</caption>
+<thead><tr><th scope="col">Cenário</th><th scope="col">Elman multivariada</th><th scope="col">Elman focada</th><th scope="col">GRU multivariada</th><th scope="col">GRU focada</th><th scope="col">Ridge</th></tr></thead>
+<tbody><tr><th scope="row">Cópia curta</th><td>0,8549</td><td>0,8910</td><td>0,1198</td><td>0,3004</td><td>0,9326</td></tr>
+<tr><th scope="row">Cópia longa</th><td>0,0265</td><td>0,0373</td><td>0,0279</td><td>0,0282</td><td>0,9411</td></tr>
+<tr><th scope="row">Paridade curta</th><td>0,0177</td><td>0,0219</td><td>0,0197</td><td>0,0123</td><td>0,9361</td></tr>
+<tr><th scope="row">Paridade longa</th><td>0,0405</td><td>0,0205</td><td>0,0257</td><td>0,0185</td><td>0,9258</td></tr></tbody></table></div>
+<p>Na cópia de 24 passos, a diferença de F1 entre perda focada e multivariada foi 0,0108 [−0,0087, 0,0309] para a Elman e 0,0003 [−0,0142, 0,0147] para a GRU. Em outras 16 sementes, foi −0,0126 [−0,0265, 0,0031] e −0,0018 [−0,0149, 0,0132], respectivamente. Os colchetes mostram intervalos bootstrap de 95%.</p>
+<p>Na cópia curta, a perda focada elevou o F1 da GRU, enquanto o erro de previsão nos alvos limpos aumentou. O <a href="https://github.com/kingmaker-lab/The-Arsenal-/blob/nexus06-research-2026-12-14/packages/neural-core/experiments/README_EXP012.md" rel="noopener noreferrer">protocolo e resultados ↗</a> inclui as duas métricas e a réplica.</p>
+<p><a href="https://github.com/kingmaker-lab/The-Arsenal-/releases/tag/nexus06-research-2026-12-14" rel="noopener noreferrer">Prévia de pesquisa e pacote validado pelo CI ↗</a></p>
+</div></section>
 </main>
 <footer><div class="wrap">THE WORKSHOP × THE ARSENAL · NEXUS-06 · Pesquisa sintética</div></footer>
 </body></html>
