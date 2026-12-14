@@ -48,3 +48,18 @@ O Wasm foi transferido nas três recargas do teste local. **Recarga no mesmo con
 `node --check`, builds Mintaka próprios e **31/31 testes** do coordenador e das fachadas passaram. Para o piloto, a etapa que gera somente o módulo legado foi reconstruída a partir dos mesmos arquivos de origem porque a nuvem não tinha Ruby nativo; loader, pins, primeira página e rotas Mintaka vieram dos scripts de build do repositório. O teste real não executou código de usuários, só o marcador Ruby fixo.
 
 **Decisão:** manter KV. No piloto, o envelope do smoke e a verificação do Wasm consumiram mais tempo que a chamada de compilação. Repetir a sonda no N4020 antes de priorizar otimizações; não tratar o envelope como custo isolado da VM nem encurtar verificação ou isolamento com base neste recorte.
+
+## Revalidação em ambiente isolado (14/12/2026)
+
+O mesmo medidor completou três trios com Chromium Headless Shell 156.0.8078.79, Node 24.24.0, Ruby 3.3.8 no build do módulo legado e KV simulado em loopback. A versão Ruby **executada no navegador** continua 3.4 via o runtime Mintaka 0.4.1 com o mesmo pin. Passaram 44 testes de JavaScript no build padrão, três após construir o perfil de rollback, e sete testes Ruby da vitrine (375 asserções). O perfil padrão foi restaurado na cópia isolada após o teste.
+
+| Medianas (ms) | Contexto frio | Recarga no mesmo contexto | Repetição na mesma página |
+| --- | ---: | ---: | ---: |
+| SHA-256 Wasm | 23,6 | 25,2 | — |
+| WebAssembly.compile | 22,5 | 21,0 | — |
+| Smoke: INIT → SMOKE_OK | 409,3 | 110,3 | — |
+| Clique → primeira saída no DOM | 654,8 | 345,8 | 106,2 |
+
+O Wasm voltou a ser transferido em 3/3 recargas; a repetição na mesma página não transferiu o módulo. A diferença de tempos frente à rodada anterior não mede ganho de código nem efeito causal da versão de Chromium: ambiente e versão não foram pareados. O resultado confirma o comportamento funcional do medidor e o envelope do smoke como candidato a medir de novo. **KV permanece como origem; não houve execução no N4020, acesso à origem de produção ou deploy.**
+
+[JSONL da revalidação](STARTUP-PHASES-CHROMIUM-156.jsonl); metadado da porta efêmera omitido. SHA-256: `7e927a620820111500d0c51fb02405ea22a4c54422cb42484157bcf2437a6a0d`.
