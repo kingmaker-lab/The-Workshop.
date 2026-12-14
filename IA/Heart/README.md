@@ -40,8 +40,13 @@ print(result.result)
 O módulo `heart.conversation.ConversationStore` mantém sessões e mensagens (papéis
 `system`, `user`, `assistant`, `tool`) em SQLite, no mesmo banco local
 do monitoramento, em tabelas separadas. Possui histórico paginado por limite,
-isolamento por sessão e busca literal. Não envia dados à rede. Ainda não está
-ligado automaticamente ao roteamento do runtime: a API é opt-in.
+isolamento por sessão e busca literal sem distinguir maiúsculas de minúsculas,
+inclusive em palavras como `CORAÇÃO` e `coração`. Acentos não são removidos,
+e caracteres como `%` e `_` não funcionam como curingas. Não envia dados à
+rede. A busca percorre o texto das mensagens da sessão sem índice de texto;
+a conversão Unicode tem custo por mensagem. Não muda o esquema do banco nem
+faz normalização Unicode adicional. A API é opt-in e ainda não está ligada
+automaticamente ao roteamento do runtime.
 
 ```python
 from heart.conversation import ConversationStore

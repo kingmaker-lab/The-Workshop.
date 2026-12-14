@@ -13,6 +13,11 @@ class ConversationStore:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.connection = sqlite3.connect(self.path, timeout=10)
+        self.connection.create_function(
+            "heart_casefold", 1,
+            lambda value: value.casefold() if isinstance(value, str) else None,
+            deterministic=True,
+        )
         self.connection.execute("PRAGMA busy_timeout=10000")
         self.connection.execute("PRAGMA journal_mode=WAL")
         self.connection.execute(
@@ -71,14 +76,14 @@ class ConversationStore:
         ]
 
     def search(self, conversation_id: int, term: str, limit: int = 20) -> list[dict[str, Any]]:
-        """Literal substring search; safe from SQL wildcards and SQL injection."""
-        if not term or not 1 <= limit <= 1000:
+        """Find a literal substring using Unicode case-folding."""
+        if not isinstance(term, str) or not term or not 1 <= limit <= 1000:
             raise ValueError("Invalid search arguments")
         rows = self.connection.execute(
             "SELECT id, role, content, created_at FROM messages "
-            "WHERE conversation_id=? AND instr(lower(content), lower(?)) > 0 "
+            "WHERE conversation_id=? AND instr(heart_casefold(content), ?) > 0 "
             "ORDER BY id DESC LIMIT ?",
-            (conversation_id, term, limit),
+            (conversation_id, term.casefold(), limit),
         ).fetchall()
         return [
             {"id": row[0], "role": row[1], "content": row[2], "created_at": row[3]}
