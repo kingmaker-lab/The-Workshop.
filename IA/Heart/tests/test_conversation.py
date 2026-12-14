@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 from heart.conversation import ConversationStore
@@ -35,10 +36,9 @@ class ConversationTests(unittest.TestCase):
             store.close()
 
     def test_search_folds_accented_case_without_removing_accents(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "heart.db"
-            store = ConversationStore(path)
-            self.addCleanup(store.close)
+        with tempfile.TemporaryDirectory() as tmp, closing(
+            ConversationStore(Path(tmp) / "heart.db")
+        ) as store:
             first, second = store.create_conversation(), store.create_conversation()
             older = store.add_message(first, "user", "CORAÇÃO, 100%_certo")
             newer = store.add_message(first, "assistant", "coração, 100%_certo")
