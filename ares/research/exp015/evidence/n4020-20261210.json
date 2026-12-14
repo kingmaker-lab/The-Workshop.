@@ -1,0 +1,39 @@
+{
+  "profile": "n4020",
+  "cpu": "Intel(R) Celeron(R) N4020 CPU @ 1.10GHz",
+  "kernel": "6.12.118+deb13-amd64",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "source_base": "81fa1987d88f778eed4efedd1bf1d156c3c506c2",
+  "thermal_reading": true,
+  "peak_c": 74,
+  "minimum_ram_kib": 902768,
+  "batches": 144,
+  "requests": 7296,
+  "fd_open": 3280,
+  "fd_close": 3280,
+  "switch_overhead_isolated": false,
+  "analysis": [
+    {
+      "seed": 2305,
+      "first_batch_net_ms": -0.959141,
+      "final_net_ms": -67.499458,
+      "status": "not_repaid",
+      "first_sustained_batch": null,
+      "per_batch_p99_median_us": {
+        "stay_epoll": 37090.7335,
+        "switch_pool": 37223.375
+      }
+    },
+    {
+      "seed": 2309,
+      "first_batch_net_ms": -22.966581,
+      "final_net_ms": -64.544125,
+      "status": "not_repaid",
+      "first_sustained_batch": null,
+      "per_batch_p99_median_us": {
+        "stay_epoll": 38015.7875,
+        "switch_pool": 39915.9095
+      }
+    }
+  ]
+}
