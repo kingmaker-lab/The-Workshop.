@@ -96,3 +96,13 @@ test('Existing routes and sensitive-path restrictions still operate',async()=>{
   assert.ok(home.includes(target),target);
  }
 });
+
+test('Delayed-memory evidence is available under the existing protected route', async () => {
+ const response = await request('/nexus/exp009/');
+ const html = await response.text();
+ assert.match(nexus, /href="\/nexus\/exp009\/#memoria-longa"/);
+ assert.match(html, /id="memoria-longa"/);
+ assert.match(html, /0,9444/);
+ assert.match(html, /−0,0302, 0,0139/);
+ assert.match(response.headers.get('content-security-policy'), /script-src 'none'/);
+});
