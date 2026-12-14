@@ -64,3 +64,11 @@ nice -n 10 python3 "$runner" --profile n4020 --source-root "$work" --csv "$work/
 ```
 
 Perfil N4020 exige CPU compatível e sensor de pacote; início abaixo de 74 °C, interrupção em 82 °C, no mínimo 420.000 KiB de RAM livre para uso e limite total de 55 s. Não se sobrescreve CSV. O perfil `cloud-smoke` é apenas para verificação funcional em executor separado; se não houver sensor, o resultado registra essa limitação explicitamente. Nenhum alocador, preditor novo ou lógica de produção é instalado.
+
+## Revalidação funcional em nuvem · 14/12/2026
+
+Nova execução do mesmo runner e dos mesmos seis blobs de entrada, com `--profile cloud-smoke` em AMD EPYC 9V45, GCC 14.2, sem sensor de pacote exposto. A recontagem independente confirmou **144 lotes, 7.296 respostas, 3.280/3.280 descritores e duas marcas de troca**.
+
+O retorno líquido em 16 lotes foi de **+4,378 ms** para 2305 e **+3,106 ms** para 2309. A seed 2309 mudou de sinal em relação ao smoke de 10/12. Isso sustenta somente que o contraste de tempo de parede variou entre execuções em nuvem. Não identifica a causa, não substitui os resultados negativos no N4020 e não muda a decisão de manter o modo fixo.
+
+[CSV por lote desta revalidação](evidence/cloud-smoke-20261214.csv). SHA-256: `d587ecb4d2817dfe106549a5967645f99e800c02c8912f279275e05aac2b6d86`.
