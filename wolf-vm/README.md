@@ -43,4 +43,4 @@ O bytecode não tem instruções para abrir sockets, acessar arquivos do host ou
 
 O site Workshop Labs publica documentação, não um interpretador remoto.
 
-Documentação pública planejada: https://workshop-labs.pages.dev/projects/wolf-vm/ (depende de deploy Cloudflare independente).
+[Visualizador público no Workshop Labs](https://workshop-labs.pages.dev/projects/wolf-vm/#visualizador): três etapas de um exemplo fixo, sem executar bytecode no navegador ou no servidor. Para montar e executar exemplos próprios, use o interpretador local conforme as instruções acima.
