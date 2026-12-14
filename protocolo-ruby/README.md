@@ -23,3 +23,9 @@ Para o texto `abc`, espere `size_bytes: 3`, SHA-256 `ba7816bf8f01cfea414140de5da
 - Assinatura de prefixo é dica, não validação estrutural; `dos-mz` não distingue MZ de PE, por exemplo. `indeterminate` não diz que um arquivo é seguro ou malicioso.
 - O retorno é 0 em sucesso, 1 para erro de entrada/leitura e 2 para uso inválido. Erros emitidos como JSON em stderr, sem relatório parcial em stdout.
 - Não há descompactação, extração de indicadores, varredura em lote, antivírus, isolamento de amostras ou diagnóstico de malware. O SHA-256 identifica conteúdo, não sua autenticidade ou intenção.
+
+## Usar o relatório em scripts
+
+No sucesso, a CLI emite um único objeto JSON em stdout. No esquema `1`, `version` identifica a versão da CLI, `size_bytes` é inteiro e `sha256` tem 64 dígitos hexadecimais minúsculos. Ao comparar duas cópias do mesmo conteúdo, os relatórios são iguais mesmo que os nomes dos arquivos sejam diferentes. `format_hint` pode ser `unknown`, inclusive para um arquivo vazio ou um prefixo reconhecível, mas incompleto. `zip-empty` indica apenas a assinatura inicial associada a um ZIP vazio: não confirma a estrutura do arquivo.
+
+O limite de 32 MiB é inclusivo. A suíte cobre o limite exato, a recusa de um byte além dele e o uso de nomes com espaços e caracteres não ASCII em Linux.
