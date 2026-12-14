@@ -70,3 +70,13 @@ O Worker do Workshop Labs incorpora as rotas do `web/crypto-lab/workshop-labs-in
 O portal /argus/ recebeu uma seção *aditiva* `#multihost`, com linha do tempo de oito eventos fictícios e explicação do engine local opt-in `argus/detection/multihost_v05.py`. Regras Sigma, watcher v0.3 e seções v0.4 permanecem. O HTML de `argus/index.html` deve continuar literalmente sincronizado à constante `ARGUS_HTML` do advanced Worker. Nenhum payload de usuário, modelo, regra importada ou API de detecção foi publicado.
 
 Testar `argus/tests/test_multihost_v05.py`, `web/workshop-labs/tests/argus-v05.test.mjs`, as suítes históricas, CSP/GET/HEAD/404/405 e a navegação NEXUS/HeartAI/Crypto Lab/CERBERUS antes de qualquer deploy. O CSS legado da página ARGUS ainda tem uma exceção de `style-src 'unsafe-inline'`; scripts, fetch e iframes continuam proibidos. O teste de segurança completo de ambiente local ou da infraestrutura de borda não é substituído por esses controles.
+
+### Verificação da publicação
+
+O fluxo de promoção compara quatro rotas retornadas pelo Pages com o conteúdo servido pelo artefato aprovado. Ele também verifica cabeçalhos de segurança e a recusa de POST no relatório EXP-009. Use o mesmo diretório baixado do GitHub Actions para confirmar uma prévia ou a versão em produção.
+
+```sh
+node scripts/workshop-labs-release-smoke.mjs https://workshop-labs.pages.dev release-download
+```
+
+O GitHub Actions precisa de `CLOUDFLARE_API_TOKEN` com permissão de publicação no Pages e de `CLOUDFLARE_ACCOUNT_ID`. O fluxo aponta a configuração ausente antes de iniciar um deploy.
