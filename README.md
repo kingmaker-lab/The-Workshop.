@@ -139,6 +139,8 @@ O Workshop não está limitado a uma tecnologia ou domínio específico.
 
 - [Projeto Limiar](docs/MAPA-DO-REPOSITORIO.md#projeto-limiar) — ICARUS, ATHENA, GAUSS, ATLAS, OMEGA, Cerberus Fase II e Ouroboros Fase II.
 - [Projetos anteriores do Workshop](docs/MAPA-DO-REPOSITORIO.md#projetos-anteriores-do-workshop) — acervo original e links para os laboratórios.
+- [Protocolo Ruby — triagem local e contrato JSON](protocolo-ruby/README.md) · [release v1.0.0 em ZIP](https://github.com/kingmaker-lab/The-Workshop./releases/tag/protocolo-ruby-v1.0.0). A CLI não executa nem envia arquivos e não emite um veredito de segurança.
+- ARES — dados, método e limites dos ensaios: [C3 e C4 no N4020](ares/research/exp013-r2/results/n4020-20261209/README.md) e [custo líquido da troca no EXP-015](ares/research/exp015/README.md).
 
 # 🧪 Projects
 
