@@ -61,6 +61,8 @@ jobs:
             -storetype PKCS12 -alias "$ACADEMY_KEY_ALIAS" -keyalg RSA -keysize 3072 \
             -dname "CN=CI Smoke, OU=Testing, O=The Workshop, C=BR" -validity 2 \
             -storepass:env ACADEMY_STORE_PASSWORD -keypass:env ACADEMY_KEY_PASSWORD
+          keytool -exportcert -keystore "$ACADEMY_KEYSTORE_PATH" -alias "$ACADEMY_KEY_ALIAS" \
+            -storepass:env ACADEMY_STORE_PASSWORD -file "$RUNNER_TEMP/throwaway-aab-signer.der"
           python3 ../../../scripts/mobile/configure_release_signing.py
       - name: Build APK and AAB with throwaway key
         shell: bash
@@ -76,8 +78,9 @@ jobs:
           APK_SIGNER=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
           test -x "$APK_SIGNER"
           "$APK_SIGNER" verify --verbose build/app/outputs/flutter-apk/app-release.apk
-          jarsigner -verify build/app/outputs/bundle/release/app-release.aab
+          java ../../../scripts/mobile/verify_aab_signing.java \
+            build/app/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/throwaway-aab-signer.der"
       - name: Destroy throwaway test key
         if: always()
         shell: bash
-        run: rm -f "$RUNNER_TEMP/throwaway-release.p12"
+        run: rm -f "$RUNNER_TEMP/throwaway-release.p12" "$RUNNER_TEMP/throwaway-aab-signer.der"
