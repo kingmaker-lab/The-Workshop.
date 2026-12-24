@@ -81,7 +81,7 @@ A automação então:
 3. executa `flutter analyze` e `flutter test`;
 4. configura compileSdk/targetSdk 36;
 5. gera APK/AAB de release assinados;
-6. valida as assinaturas com `apksigner` e `jarsigner`;
+6. valida a assinatura do APK com `apksigner` e exige que todas as entradas de conteúdo do AAB tenham assinatura íntegra do certificado público exportado do alias do build;
 7. gera `SHA256SUMS`, publica arquivos no GitHub Releases e destrói a cópia local da chave.
 
 O portal consulta o GitHub a cada carregamento e mostra download e SHA-256 somente quando o release assinado aparecer. Não coloca credenciais nem lógica de download no navegador.

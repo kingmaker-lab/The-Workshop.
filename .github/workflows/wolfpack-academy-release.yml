@@ -68,7 +68,9 @@ jobs:
           test -n "$ACADEMY_KEY_PASSWORD"
           test -n "$ACADEMY_KEY_ALIAS"
           printf '%s' "$ACADEMY_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/academy-release.p12"
-          keytool -list -keystore "$RUNNER_TEMP/academy-release.p12" -storepass:env ACADEMY_STORE_PASSWORD -alias "$ACADEMY_KEY_ALIAS" >/dev/null
+          keytool -exportcert -keystore "$RUNNER_TEMP/academy-release.p12" \
+            -storepass:env ACADEMY_STORE_PASSWORD -alias "$ACADEMY_KEY_ALIAS" \
+            -file "$RUNNER_TEMP/academy-aab-signer.der"
       - name: Configure release signing
         env:
           ACADEMY_KEYSTORE_PATH: ${{ runner.temp }}/academy-release.p12
@@ -96,7 +98,8 @@ jobs:
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
           test -x "$APKSIGNER"
           "$APKSIGNER" verify --verbose --print-certs dist/wolfpack-academy-v0.2.0.apk
-          jarsigner -verify dist/wolfpack-academy-v0.2.0.aab
+          java ../../../scripts/mobile/verify_aab_signing.java \
+            dist/wolfpack-academy-v0.2.0.aab "$RUNNER_TEMP/academy-aab-signer.der"
           (cd dist && sha256sum wolfpack-academy-v0.2.0.apk wolfpack-academy-v0.2.0.aab > SHA256SUMS)
           (cd dist && sha256sum -c SHA256SUMS)
       - name: Publish GitHub Release
@@ -116,4 +119,4 @@ jobs:
             --latest=false
       - name: Remove signing material
         if: always()
-        run: rm -f "$RUNNER_TEMP/academy-release.p12"
+        run: rm -f "$RUNNER_TEMP/academy-release.p12" "$RUNNER_TEMP/academy-aab-signer.der"
