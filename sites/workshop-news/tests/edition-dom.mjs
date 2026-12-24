@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {JSDOM,VirtualConsole} from 'jsdom';
+const errors=[],vc=new VirtualConsole();
+vc.on('jsdomError',e=>errors.push(e));
+const fixture={articles:[{title:'Cloudflare security update',url:'https://blog.cloudflare.com/security/',category:'Segurança',source:'Cloudflare Blog'}],updates:[{title:'feat: research',url:'https://github.com/kingmaker-lab/The-Workshop./commit/abcdef1234567890',branch:'main',sha:'abcdef'}],highlights:[{title:'Research note',url:'https://github.com/kingmaker-lab/The-Workshop.',summary:'Research',status:'PESQUISA'}],available:['workshop','hn'],generatedAt:'2026-12-24T12:00:00Z',partial:true};
+const d=new JSDOM(readFileSync('index.html','utf8'),{url:'https://workshop-news.pages.dev/',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc});
+const {window:w}=d;const {document:doc}=w;const wait=()=>new Promise(r=>setTimeout(r,70));
+try{
+ w.fetch=async (url)=>{assert.equal(url,'/api/feed');return {ok:true,json:async()=>fixture}};
+ w.eval(readFileSync('app.js','utf8'));await wait();
+ assert.equal(doc.querySelectorAll('#edicao-2027 .edition-story').length,4);
+ assert.equal(doc.querySelectorAll('#news-list .news-item').length,1);
+ assert.equal(doc.querySelectorAll('#activity-list .activity-item').length,1);
+ assert.equal(doc.querySelectorAll('#highlights-list .highlight-card').length,1);
+ assert.match(doc.querySelector('#connection-state').textContent,/GITHUB OK/);
+ doc.querySelector('#edicao-2027 .edition-filters button:nth-child(2)').click();await wait();
+ assert.equal(doc.querySelectorAll('#edicao-2027 .edition-story').length,1);
+ assert.match(doc.querySelector('.edition-story h3').textContent,/Hélios/);
+ doc.querySelector('#edicao-2027 .edition-filters button:nth-child(1)').click();await wait();
+ const input=doc.querySelector('#edicao-2027 input');Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype,'value').set.call(input,'Ouroboros');
+ input.dispatchEvent(new w.Event('input',{bubbles:true}));await wait();
+ assert.equal(doc.querySelectorAll('.edition-story').length,1);
+ assert.match(doc.querySelector('.edition-story h3').textContent,/Ouroboros/);
+ assert.equal(doc.querySelectorAll('#news-list .news-item').length,1);
+ doc.querySelector('#noticias button[data-filter=IA]').click();assert.equal(doc.querySelectorAll('#news-list .news-item').length,0);
+ doc.querySelector('#noticias button[data-filter=Tudo]').click();assert.equal(doc.querySelectorAll('#news-list .news-item').length,1);
+ assert.equal(doc.querySelector('#fw-pause').getAttribute('type'),'button');
+ assert.ok(doc.querySelector('#fw-hide'));assert.ok(doc.querySelector('#fake-walker-toggle'));
+ assert.equal(errors.length,0);
+ console.log('Edition 2027 React filters/search, existing fixture live feed and activity, independent filters, Fake controls: 16 assertions passed.');
+}finally{w.close()}

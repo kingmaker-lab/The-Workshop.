@@ -1,0 +1,64 @@
+
+/* Workshop Kids 2027: locally rendered React landing, same origin assets only. */
+:root{background:#f7f6ff;--cream:#f7f6ff;--ink:#272448;--muted:#565577;--line:#dbd6ef}
+.top{background:#fff;border-bottom-color:#dbd6ef}.logo b{color:#6345c8}.mark{background:#6345c8}
+#kids-2027{max-width:1240px;width:calc(100% - 72px);margin:auto}
+.kids-2027{--bg:#f7f6ff;--text:#272448;--muted:#565577;--line:#dbd6ef;--accent:#6345c8;--onaccent:white;color:var(--text)}
+.kids-2027 h1,.kids-2027 h2,.kids-2027 h3,.kids-2027 p{margin:0}
+.kids-2027 .eyebrow{font:750 11px/1.4 ui-monospace,monospace;letter-spacing:.15em;color:var(--accent);text-transform:uppercase}
+.kids-2027 .heading{display:flex;align-items:end;justify-content:space-between;gap:20px}
+.kids-2027 .heading p{color:var(--muted)}
+.kids-2027 h2{font-size:clamp(26px,4vw,42px);line-height:1.1;letter-spacing:-.045em;margin:8px 0 10px}
+.kids-2027 .cta,.kids-2027 .softbutton,.kids-2027 .missionlink{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 17px;font-weight:800;font-size:14px;min-height:44px}
+.kids-2027 .count{font-size:13px;color:var(--muted);margin-bottom:12px}
+.kids-2027 .mission-symbol{font-size:30px;font-weight:900}
+.kids-2027 .eyebrow{font:750 11px/1.4 ui-monospace,monospace;letter-spacing:.15em;color:var(--accent);text-transform:uppercase}
+.kids-2027 .hero-copy{position:relative;z-index:2}
+.kids-2027 .cta,.kids-2027 .softbutton,.kids-2027 .missionlink{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:4px;padding:13px 17px;font-weight:800;font-size:14px;min-height:44px}
+.kids-2027 .cta{background:var(--accent);color:var(--onaccent)}
+.kids-2027 .textlink svg,.kids-2027 .cta svg,.kids-2027 .softbutton svg,.kids-2027 .missionlink svg{width:17px;height:17px}
+.kids-2027 .cta:hover,.kids-2027 .missionlink:hover,.kids-2027 .softbutton:hover{transform:translateY(-2px)}
+.kids-2027 .heading{display:flex;align-items:end;justify-content:space-between;gap:20px}
+.kids-2027 .filters{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
+.kids-2027 .filters button{padding:9px 16px;border:1px solid var(--line);border-radius:5px;background:transparent;color:var(--muted);font-size:13px;font-weight:720;min-height:42px}
+.kids-2027 .filters button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+.kids-2027 .softbutton{border:1px solid var(--line);color:var(--accent);background:white;border-radius:14px}
+.kids-2027 .kids-hero{background:linear-gradient(120deg,#2d236b 0,#4a3a9b 49%,#6554b8 100%);display:grid;grid-template-columns:1.1fr .9fr;min-height:455px;position:relative;overflow:hidden;border-radius:28px;padding:44px 40px;margin:28px 0 40px;color:white}
+.kids-2027 .kids-hero .eyebrow{color:#efd7ff;font-size:10px}
+.kids-2027 .hero-copy h1{margin:20px 0;line-height:1.01;font-size:clamp(41px,5.4vw,74px);letter-spacing:-.06em}
+.kids-2027 .hero-copy h1 em{font-style:normal;color:#f6dc8a}
+.kids-2027 .hero-copy p{color:#ebe5ff;max-width:430px;font-size:17px}
+.kids-2027 .kids-hero .cta{background:#f6dc8a;color:#332554;border-radius:15px;margin:22px 0 0;font-size:16px}
+.kids-2027 .stars{position:absolute;inset:0;opacity:.5;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 90px 60px,#f9dc86,transparent),radial-gradient(1.5px 1.5px at 140px 135px,#fff,transparent);background-size:190px 170px;mask-image:linear-gradient(80deg,transparent,#000)}
+.kids-2027 .kid-visual{position:relative;min-height:350px}
+.kids-2027 .planet{position:absolute;top:10%;left:9%;right:6%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 28%,#ba9ae7,#42379e 70%);border:2px dashed #d8c8ff55;opacity:.6}
+.kids-2027 .kid-heart,.kids-2027 .kid-blade{position:absolute;width:56%;border:3px solid #f2d9ff;border-radius:24px;overflow:hidden;background:#e9dcff;box-shadow:0 18px 30px #201a6e90;transform:rotate(-7deg)}
+.kids-2027 .kid-heart{left:5%;top:6%;z-index:2}
+.kids-2027 .kid-blade{right:0;bottom:0;transform:rotate(6deg);width:48%;border-color:#ffc2aa;z-index:3}
+.kids-2027 .kid-heart img,.kids-2027 .kid-blade img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.kids-2027 .kid-heart span,.kids-2027 .kid-blade span{display:block;font:800 15px/1.25 system-ui;padding:10px;color:#31274b;background:#f4ecff}
+.kids-2027 .kid-blade span{background:#ffe7df}
+.kids-2027 .kid-heart small,.kids-2027 .kid-blade small{font-size:9px;letter-spacing:.08em}
+.kids-2027 .satellite{position:absolute;top:0;right:1%;font-size:60px;color:#ffe3a2}
+.kids-2027 .kids-section{margin:40px 0}
+.kids-2027 .heading h2{font-size:clamp(30px,4vw,44px)}
+.kids-2027 .filters button{border-radius:50px;background:#fff;color:#5c507c}
+.kids-2027 .filters button[aria-pressed=true]{background:var(--accent);color:white}
+.kids-2027 .missions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.kids-2027 .mission{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;align-items:start;min-height:250px;box-shadow:0 6px 15px #24166b09}
+.kids-2027 .mission-symbol{width:55px;height:55px;background:#ede5ff;color:#6345c8;border:1px solid #d9caff;border-radius:17px;display:grid;place-items:center;margin-bottom:16px}
+.kids-2027 .mission-symbol svg{width:31px;height:31px}
+.kids-2027 .mission.guardian .mission-symbol{background:#ffebe2;color:#ad4e39;border-color:#ffd8ca}
+.kids-2027 .mission.circuit .mission-symbol{background:#d9f5ee;color:#126b58;border-color:#b8e9de}
+.kids-2027 .mission.create .mission-symbol{background:#fff0c9;color:#986512;border-color:#e9d59c}
+.kids-2027 .mission-cat{font:800 10px ui-monospace,monospace;letter-spacing:.06em;color:#645c8b;margin-bottom:10px}
+.kids-2027 .mission h3{font-size:23px}
+.kids-2027 .mission p{font-size:14px;margin:8px 0 16px}
+.kids-2027 .missionlink{background:#eee8fd;color:#49329b;border-radius:13px;margin-top:auto;min-width:110px}
+.kids-2027 .planet{right:6%;top:10%;width:auto;height:auto;box-shadow:none}
+.kids-2027 .kid-heart,.kids-2027 .kid-blade{display:block;text-decoration:none}
+.kids-2027 .mission p{line-height:1.55}
+.kids-2027 a:focus-visible,.kids-2027 button:focus-visible{outline:3px solid #1b6d93;outline-offset:4px}
+@media(max-width:920px){#kids-2027{width:calc(100% - 48px)}.kids-2027 .kids-hero{padding:30px}.kids-2027 .kid-visual{min-height:290px}.kids-2027 .missions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#kids-2027{width:calc(100% - 28px)}.kids-2027 .kids-hero{display:block;padding:24px 18px;margin-top:16px;min-height:0}.kids-2027 .hero-copy h1{font-size:clamp(40px,11vw,62px)}.kids-2027 .hero-copy p{font-size:15px}.kids-2027 .kid-visual{min-height:300px;max-width:340px;margin:18px auto 0}.kids-2027 .kid-heart{width:54%}.kids-2027 .kid-blade{width:45%}.kids-2027 .kid-heart span,.kids-2027 .kid-blade span{padding:7px;font-size:12px}.kids-2027 .kid-heart small,.kids-2027 .kid-blade small{font-size:8px}.kids-2027 .heading{display:block}.kids-2027 .heading .softbutton{margin-top:14px}.kids-2027 .missions{grid-template-columns:1fr}.kids-2027 .kids-section{margin:28px 0}.kids-2027 .mission{min-height:200px}.blade-showcase{margin-inline:14px}}
+@media(prefers-reduced-motion:reduce){.kids-2027 *, .kids-2027 *::before,.kids-2027 *::after{animation:none!important;transition:none!important;transform:none!important}}

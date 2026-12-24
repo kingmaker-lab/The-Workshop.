@@ -265,3 +265,10 @@ A revisão ilustrada usa a referência fornecida pelo autor e a proposta de corp
 O carregamento adiciona uma imagem compartilhada de aproximadamente 1,4 MB. Os movimentos continuam por transformações CSS e pela máquina contextual existente. O build, o pacote de release e a lista explícita de assets do Worker incluem o atlas. A troca de aparência exige atualizar a versão do CSS no HTML.
 
 Rollback desta revisão: restaurar no Cloudflare Pages a implantação de produção `96b927ca-cebf-4f1e-bfff-bdc670a71774`, correspondente ao corpo CSS do commit `499b85b`.
+
+## Edição 2027
+- Abertura e identidade visual renovadas com o Fake, mantendo o feed, atividade GitHub, rotas, arquivo de novembro e controles do mascote.
+- Curadoria React isolada, com categorias/busca independentes e referências públicas; as métricas de Hélios são históricas (22/12/2026), não telemetria ao vivo.
+- Bundle local: `npm install`, `npm run bundle`. O `app.js` versionado concatena `feed-app.js` (feed preexistente) e o bundle React/IIFE compilado de `edition-2027.jsx`; API e allowlist de arquivos permanecem inalteradas.
+- Teste nativo: `npm test`; teste DOM adicional: `node tests/edition-dom.mjs` após instalar dependências. Build: `npm run build` ou o protocolo `node scripts/pages-release.mjs workshop-news` na raiz do repositório.
+- Sem dependências de execução externas, sem alteração no Worker nem no CSP. A edição histórica anterior permanece identificada como arquivo.

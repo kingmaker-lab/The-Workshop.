@@ -358,3 +358,18 @@ test('Fake News edition 005 is additive, accessible and honest about release sta
   assert.match(css,/\.brief-grid-small/);
   assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{\.brief-card/);
 });
+
+test('2027 edition preserves public routes, feed code and self-hosted React bundle',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
+ const app=await readFile(new URL('../app.js',import.meta.url),'utf8');
+ const feed=await readFile(new URL('../feed-app.js',import.meta.url),'utf8');
+ assert.match(html,/O futuro<br>em <em>transmissão\.<\/em>/);
+ assert.match(html,/id="edicao-2027"/);
+ assert.ok(app.startsWith(feed+'\n'));
+ for(const id of ['news-list','activity-list','highlights-list','source-diagnostics','connection-state','fake-walker','fw-hide','fw-pause','fake-walker-toggle'])assert.match(html,new RegExp('id="'+id+'"'));
+ assert.match(app,/\/api\/feed/);
+ for(const route of ['/jogos','/kids','/ruby'])assert.ok(html.includes('href="'+route+'"'));
+ for(const match of html.matchAll(/<script[^>]+src="([^"]+)"/g))assert.ok(match[1].startsWith('/')&&!match[1].startsWith('//'));
+ assert.doesNotMatch(app,/https:\/\/github\.com\/kingmaker-lab\/SHROUD/);
+});
