@@ -23,11 +23,12 @@ function replaceConstant(name,value){
 }
 replaceConstant('HTML',html);
 replaceConstant('CSS',css);
-if(!source.includes('const HOME_2027_JS = ')){
- source=`const HOME_2027_JS = ${JSON.stringify(client)};\n`+source;
- const existing='  else if (path === "/app.js") {body = APP; type = "application/javascript; charset=utf-8";}';
- if(!source.includes(existing))throw Error('Missing existing route');
- source=source.replace(existing,existing+'\n  else if (path === "/home-2027.js") {body = HOME_2027_JS; type = "application/javascript; charset=utf-8";}');
-}else replaceConstant('HOME_2027_JS',client);
+replaceConstant('HOME_2027_JS',client);
+const media = {};
+for (const file of ['estacao.webp','missoes.webp','fredoka-latin.ttf','nunito-latin.ttf','fredoka-OFL.txt','nunito-OFL.txt']) {
+  const mime = {'.webp':'image/webp','.ttf':'font/ttf','.txt':'text/plain; charset=utf-8'}[path.extname(file)];
+  media['/assets/'+file] = [mime,fs.readFileSync(path.join(here,'../assets',file)).toString('base64')];
+}
+replaceConstant('HOME_MEDIA',media);
 fs.writeFileSync(worker,source);
-console.log('Homepage HTML, CSS and React client embedded in',worker);
+console.log('Homepage HTML, CSS, media and React client embedded in',worker);
