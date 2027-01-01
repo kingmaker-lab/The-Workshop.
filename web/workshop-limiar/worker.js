@@ -36,6 +36,57 @@ header{background:#0a1020}nav{gap:.7rem 1.5rem}nav strong{font:800 .82rem var(--
 @media(max-width:760px){.wrap{width:calc(100% - 32px)}.hero-layout{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:clamp(3rem,13vw,5.3rem)}.hardware-card{max-width:560px;width:100%;margin-inline:auto}}
 @media(max-width:350px){.wrap{width:calc(100% - 24px)}.hero-actions{display:grid;grid-template-columns:1fr}.hardware-spec li{padding:.66rem .3rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.jump-card,.section .card{transition:none}.jump-card:hover,.jump-card:focus-visible{transform:none}}
+
+/* 2027 / Research observatory: progressive, script-free presentation. */
+:root{--bg:#060a14;--panel:#0d172a;--text:#f3f6ff;--muted:#b7c9e4;--line:#334965;--blue:#85dcff;--sun:#ffda8c;--aqua:#81f4d4;--violet:#cbb5ff;--radius:1.35rem}
+body{background:radial-gradient(ellipse 56rem 34rem at 100% 18rem,#17283c 0,transparent 85%),var(--bg);font:16px/1.7 system-ui,sans-serif}
+.wrap{width:min(1240px,calc(100% - 64px))}
+header{background:#080e1b;border-bottom:1px solid #263951}
+nav{padding:1.15rem 0}nav strong{color:#b4eaff;letter-spacing:.13em}
+nav a{display:inline-flex;align-items:center;min-height:44px;border-radius:.55rem;padding:.35rem .55rem;transition:background .18s,color .18s}
+nav a:hover{background:#17283f;color:#f3f6ff;text-decoration:none}
+.hero{padding:clamp(3.8rem,8vw,8rem) 0;min-height:560px;background:radial-gradient(ellipse at 80% 32%,#1e4268 0%,transparent 48%),radial-gradient(ellipse at 16% 0%,#292047 0%,transparent 54%),#080e1b;isolation:isolate}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(#76b9ec14 1px,transparent 1px),linear-gradient(90deg,#76b9ec14 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(180deg,#0009,transparent)}
+.hero-layout{gap:clamp(2rem,6vw,5rem)}
+.hero h1{font-size:clamp(3.4rem,9vw,8.25rem);color:#f4f8ff;text-shadow:0 0 38px #75bfff27;letter-spacing:-.065em}
+.hero h1 span{color:#9ac8e8}
+.hero .tagline{color:var(--aqua);letter-spacing:.15em}
+.hero .intro{font-size:clamp(1rem,1.4vw,1.15rem);line-height:1.8}
+.hero-actions{gap:.8rem}.btn{min-height:46px;border-radius:.8rem;padding:.75rem 1.1rem;border-color:#6686a6;background:#0d1c30;color:#c6eaff;transition:background .18s,color .18s,border-color .18s,transform .18s}
+.btn:hover{background:#1a3650;border-color:#8ad8fe;transform:translateY(-2px)}
+.hero .btn.primary{background:linear-gradient(115deg,#a5f3ef,#7bc8ff);border-color:#a5f3ef;color:#071626;box-shadow:0 5px 22px #74caff24}
+.hero .btn.primary:hover{background:#dbfffc}
+.hardware-card{border-radius:1.55rem;border-color:#7297bd;background:#0b1525;box-shadow:0 32px 80px #02050d99,0 0 0 7px #6cb3e210;transform:perspective(1200px) rotateY(-4deg) rotateX(2deg);transition:transform .35s ease,box-shadow .35s ease}
+.hardware-card:hover,.hardware-card:focus-within{transform:perspective(1200px) rotateY(0deg) rotateX(0deg);box-shadow:0 24px 60px #02050d99,0 0 0 7px #6cb3e21c}
+.hardware-cap{padding:1rem 1.2rem;color:#d0e6ff}.hardware-art{background:radial-gradient(ellipse at 50% 50%,#224e6e,#0d192c 80%)}
+.hardware-art ellipse{stroke:#79c6eb;stroke-opacity:.65;stroke-dasharray:9 5}
+.hardware-spec{background:linear-gradient(140deg,#162b40,#0d1728)}.hardware-spec li{padding:1rem .65rem}
+.vitrine,.section{padding:clamp(3rem,6vw,5.8rem) 0;border-bottom:1px solid #293b53}
+.vitrine:nth-of-type(odd),.section:nth-of-type(odd){background:linear-gradient(180deg,#0a1221a6,#0a122125)}
+.vitrine .head-row{margin-bottom:1.9rem;align-items:center}
+h2{font-size:clamp(1.85rem,4vw,3.15rem);letter-spacing:-.035em;text-wrap:balance}
+.eyebrow{color:#8fceef;letter-spacing:.15em}
+.show-grid,.grid{gap:clamp(1rem,2vw,1.35rem)}
+.signal-card,.jump-card,.section .card,.protocol,.roadmap li{border-radius:var(--radius);border:1px solid #344d6d;background:linear-gradient(147deg,#172843,#101c31 74%,#0a1425);box-shadow:0 10px 27px #02061129}
+.signal-card{padding:clamp(1.25rem,2.7vw,1.9rem);border-top:2px solid var(--accent)}
+.signal-card:before{display:none}
+.jump-card{padding:clamp(1.25rem,2.6vw,1.75rem);border-top:2px solid var(--accent);min-height:12rem}
+.jump-card:after{content:"";position:absolute;width:4rem;height:4rem;right:.8rem;top:.8rem;border:1px solid var(--accent);border-radius:50%;opacity:.10;pointer-events:none;box-shadow:0 0 0 8px #ffffff08}
+.jump-card:hover,.jump-card:focus-visible{background:#1a344b;border-color:var(--accent);color:var(--text);transform:translateY(-4px)}
+.jump-card span{color:var(--accent)}
+.protocol{position:relative;padding:clamp(1.4rem,5vw,3.5rem);background:radial-gradient(ellipse at 100% 0,#21415f66,transparent 50%),linear-gradient(145deg,#14253b,#0d1729)}
+.protocol h2{color:#f3f8ff}.protocol .tagline{color:var(--aqua)}
+.status{color:#bce9ff;background:#142a42;border-radius:100vw;border-color:#4d7695;padding:.35rem .7rem}
+.meta{font-family:var(--mono);border-top:1px solid #334965;border-bottom:1px solid #334965;padding:.75rem 0;margin:.8rem 0}
+.roadmap li:first-child{border-color:#e6b969}.roadmap li:hover{border-color:#80caeb}
+section:target .wrap>h2,section:target .protocol>h2{color:#a6edff}
+section{scroll-margin-block-start:1.5rem}
+table th{background:#132940;padding:.6rem;color:#cbe9ff}
+footer{background:#070d18;padding:3rem 0;border-top:1px solid #293b53}
+:focus-visible{outline:3px solid #ffda8c;outline-offset:4px}
+@media(max-width:760px){.wrap{width:calc(100% - 32px)}nav{padding:.8rem 0}nav div{gap:.2rem .3rem}nav a{padding:.35rem .5rem}.hero{min-height:unset;padding:3rem 0 4rem}.hero h1{font-size:clamp(3.25rem,14vw,6rem)}.hardware-card{transform:none}.hardware-card:hover,.hardware-card:focus-within{transform:none}.hardware-cap{padding:.8rem}.hero-actions .btn{flex:1 0 auto;text-align:center}.vitrine,.section{padding:3.2rem 0}}
+@media(max-width:350px){.wrap{width:calc(100% - 24px)}.hero h1{font-size:3rem}.hardware-spec li{padding:.65rem .25rem}.hero-actions .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}.hardware-card,.hardware-card:hover,.hardware-card:focus-within,.jump-card:hover,.jump-card:focus-visible,.btn:hover{transform:none!important}}
 </style></head><body><a class="skip" href="#main">Ir para o conteúdo</a><header><nav class="wrap" aria-label="Navegação"><strong>THE WORKSHOP / LIMIAR</strong><div><a href="#resultados">Resultados</a><a href="#protocolos">Protocolos</a><a href="#manifesto">Manifesto</a><a href="/hades">HADES</a><a href="https://workshop-labs.pages.dev/">Voltar aos Labs ↗</a></div></nav></header><main id="main"><section class="hero" aria-labelledby="limiar-title"><div class="wrap hero-layout">
 <div><p class="eyebrow">VITRINE DE PESQUISA / PROJETO 001</p><h1 id="limiar-title"><span>PROJETO</span>LIMIAR</h1><p class="tagline">BEYOND LIMITS.</p><p class="intro">Até onde dá pra ir sem trocar o hardware? Usamos um Celeron como bancada para medir o que melhora, o que custa caro e que hipóteses não se sustentam.</p><div class="hero-actions"><a class="btn primary" href="#resultados">Ver resultados ↓</a><a class="btn" href="#protocolos">Explorar protocolos →</a></div></div>
 <figure class="hardware-card" aria-labelledby="hardware-title"><figcaption class="hardware-cap" id="hardware-title"><span>BANCADA 001 / INTEL CELERON N4020</span><b>PERFIL DE REFERÊNCIA</b></figcaption>
